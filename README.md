@@ -78,8 +78,8 @@ Stateless AI assistants start every conversation from zero. They forget:
 
 ### 1. Clone & Install
 ```bash
-git clone <YOUR_REPO_URL>
-cd HWH
+git clone https://github.com/vedanth-raj/laika.git
+cd laika
 pip install -r requirements.txt
 ```
 
