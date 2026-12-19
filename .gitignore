@@ -1,0 +1,46 @@
+# Your private files: never commit
+me.md
+gemini_key.txt
+cache/
+logs/
+history/
+chrome-profile/
+pluto-bridge-extension/config.js
+
+# Built files (attached to GitHub Releases instead)
+dist/
+__pycache__/
+*.pyc
+private_words.txt
+
+# More private files: keys, tokens and the cloud setup never go in the repo
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+*.key
+cloud/
+tests/*
+!tests/test_hindsight_brief.py
+graphify-out/
+phone.json
+account.json
+control_token.txt
+other_ai.json
+connectors.json
+addons.json
+jobs.json
+*.msix
+installer/win_app/launcher.exe
+installer/win_app/identity.json
+installer/win_app/last_release.json
+installer/win_app/HOLD
+# 19 Dec: your voice prints, your phone's name, and Google's adb tools
+wake_voice.json
+android.json
+tools/
+.claude/
+.coverage
+.pytest_cache/
+htmlcov/

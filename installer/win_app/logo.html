@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:transparent}
+.o{position:absolute;border-radius:50%;background:radial-gradient(circle at 33% 27%,rgba(255,255,255,.72),rgba(255,255,255,0) 36%),conic-gradient(from 205deg,#5b8cff,#9b7bea,#e07a92,#f4a95c,#6cc6f0,#5b8cff)}</style>
+<div class="o" id="o"></div>
+<script>const q=new URLSearchParams(location.search),w=+q.get("w"),h=+q.get("h")||w,d=Math.min(w,h)*(+q.get("p")||.78);
+document.documentElement.style.width=w+"px";document.documentElement.style.height=h+"px";
+const o=document.getElementById("o");o.style.width=o.style.height=d+"px";o.style.left=(w-d)/2+"px";o.style.top=(h-d)/2+"px";</script>

@@ -1,0 +1,13 @@
+# Pluto's Python packages. setup.ps1 installs them into Pluto's own environment.
+faster-whisper>=1.1,<2
+kokoro-onnx>=0.4,<1
+numpy>=1.26,<3
+websockets>=13,<18
+websocket-client>=1.8,<2
+sounddevice>=0.5,<1
+# A Mac only: its own windows, accessibility, text reading and camera (Apple's frameworks, and an ffmpeg for the camera)
+pyobjc-framework-Cocoa>=10,<13 ; sys_platform == "darwin"
+pyobjc-framework-Quartz>=10,<13 ; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices>=10,<13 ; sys_platform == "darwin"
+pyobjc-framework-Vision>=10,<13 ; sys_platform == "darwin"
+imageio-ffmpeg>=0.5,<1 ; sys_platform == "darwin"

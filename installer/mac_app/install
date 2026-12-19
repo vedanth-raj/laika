@@ -1,0 +1,57 @@
+#!/bin/bash
+# The program inside "Install Pluto.app": installs Pluto in a window (onboard.html) instead of a Terminal.
+# It opens the page, runs setup_mac.sh out of sight (which says how far it is in progress.js, next to the page), and when
+# Pluto is awake the same window goes on to its first steps. Questions come as the Mac's own dialogs.
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)" || exit 1
+LOG="$HOME/Library/Logs/Pluto-setup.log"
+UI="$(mktemp -d "${TMPDIR:-/tmp}/pluto-setup.XXXXXX")" || exit 1
+mkdir -p "$HOME/Library/Logs"
+
+dialog() {  # dialog "text" "button" ["button"...]: prints the button you pressed (the last one is the usual choice)
+  osascript - "$@" 2>/dev/null <<'EOF'
+on run argv
+  set b to items 2 thru -1 of argv
+  return button returned of (display dialog (item 1 of argv) with title "Pluto" buttons b default button (item -1 of b))
+end run
+EOF
+}
+
+if [ "$(uname)" != "Darwin" ] || [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 12 ]; then
+  dialog "Pluto needs macOS 12 or newer." "OK" >/dev/null
+  exit 1
+fi
+
+# Your name and one choice first, so the downloads can run by themselves
+SETTINGS="$HOME/Library/Application Support/Pluto/app/cache/pluto_settings.json"
+if [ ! -s "$SETTINGS" ]; then
+  PLUTO_NAME="$(osascript - "$(id -F 2>/dev/null | cut -d' ' -f1)" 2>/dev/null <<'EOF'
+on run argv
+  return text returned of (display dialog "What should Pluto call you?" & return & return & "Pluto is free for personal, school and other noncommercial use. Going on means you agree to its license (LICENSE.txt in this app)." with title "Install Pluto" default answer (item 1 of argv) buttons {"Cancel", "Install Pluto"} default button 2 cancel button 1)
+end run
+EOF
+)" || { rm -rf "$UI"; exit 0; }
+  export PLUTO_NAME
+  export PLUTO_LOGIN=0
+  [ "$(dialog "Start Pluto when you log in?" "No" "Yes")" = "Yes" ] && PLUTO_LOGIN=1
+fi
+
+sed 's|/\*PLUTO\*/{"mode":"file"}/\*PLUTO\*/|{"mode":"file","start":{"phase":"install"}}|' "$RES/app/onboard.html" > "$UI/index.html"
+(  # (on its own: a Chrome that has never been opened asks something first, and the installing doesn't wait for that)
+  if [ -d "/Applications/Google Chrome.app" ]; then
+    open -na "/Applications/Google Chrome.app" --args --app="file://$UI/index.html" --window-size=560,820 --no-first-run --no-default-browser-check || open "$UI/index.html"
+  else
+    open "$UI/index.html"
+  fi
+) >/dev/null 2>&1 &
+
+export PLUTO_UI="$UI"
+while ! bash "$RES/setup_mac.sh" --yes > "$LOG" 2>&1; do
+  why="$(cat "$UI/why" 2>/dev/null)"
+  case "$(dialog "Setup stopped: ${why:-something went wrong.} What was already downloaded is kept." "Show the details" "Close" "Try again")" in
+    "Try again") ;;
+    "Show the details") open -t "$LOG"; break ;;
+    *) break ;;
+  esac
+done
+sleep 20  # (the window has gone on to Pluto itself by now)
+rm -rf "$UI"

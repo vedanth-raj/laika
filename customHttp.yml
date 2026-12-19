@@ -1,0 +1,34 @@
+# Security headers for the website. The site is uploaded by hand, so these are set on the Amplify app itself:
+#   aws amplify update-app --app-id <app id> --custom-headers file://customHttp.yml
+customHeaders:
+  - pattern: '**'
+    headers:
+      - key: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - key: Cross-Origin-Opener-Policy
+        value: same-origin
+      - key: X-Content-Type-Options
+        value: nosniff
+      - key: X-Frame-Options
+        value: DENY
+      - key: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - key: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - key: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+  # The maker's numbers page signs in at Amazon Cognito, reads the sums, and asks GitHub for the download counts. Its address
+  # is not linked or listed anywhere (not even in robots.txt); its data needs the maker's own sign-in in any case.
+  - pattern: '/n-4f248f2d34365b6471db/**'
+    headers:
+      - key: Cache-Control
+        value: no-store
+      - key: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://cognito-idp.ap-south-1.amazonaws.com https://si4ccvf2wg.execute-api.ap-south-1.amazonaws.com https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - key: X-Robots-Tag
+        value: noindex
+  # The one-line installers are shown as text, so anyone can read them before running them
+  - pattern: '/install.*'
+    headers:
+      - key: Content-Type
+        value: text/plain; charset=utf-8

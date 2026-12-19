@@ -1,0 +1,8 @@
+# Scripts for a Mac need Unix line endings
+*.sh text eol=lf
+*.command text eol=lf
+installer/mac_app/install text eol=lf
+*.icns binary
+*.ico binary
+*.png binary
+installer/mac_app/launcher binary

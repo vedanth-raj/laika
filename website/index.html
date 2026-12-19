@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pluto: free AI voice assistant for Windows and Mac</title>
+<meta name="description" content="Pluto is a free voice assistant for Windows and Mac. Say Hey Pluto and it clicks, types and opens things while you talk, handles tasks in your browser, and works offline.">
+<link rel="canonical" href="https://main.dawsg4yjdurrr.amplifyapp.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pluto">
+<meta property="og:url" content="https://main.dawsg4yjdurrr.amplifyapp.com/">
+<meta property="og:title" content="Pluto: talk to your laptop. It actually does things.">
+<meta property="og:description" content="A free voice assistant for Windows and Mac that clicks, types and opens things while you talk, and works offline.">
+<meta property="og:image" content="https://main.dawsg4yjdurrr.amplifyapp.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pluto, a free voice assistant for Windows and Mac">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1016">
+<meta name="color-scheme" content="dark">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pluto","applicationCategory":"UtilitiesApplication",
+"operatingSystem":"Windows 10, Windows 11, macOS 12 or newer","description":"A free voice assistant for Windows and Mac that opens apps, clicks and types for you, handles tasks in your own browser, sees your screen if you let it, and works offline.",
+"url":"https://main.dawsg4yjdurrr.amplifyapp.com/","image":"https://main.dawsg4yjdurrr.amplifyapp.com/img/share.jpg",
+"downloadUrl":"https://github.com/vedanth-raj/Pluto/releases/latest/download/PlutoSetup.exe",
+"license":"https://github.com/vedanth-raj/Pluto/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="main.js?v=2"></script>
+</head>
+<body>
+<canvas class="field" id="field" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Pluto home"><span class="orb sm" aria-hidden="true"></span>Pluto</a>
+    <nav class="links" aria-label="Sections"><a href="#features">Features</a><a href="#install">Install</a><a href="guide.html">Guide</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
+    <button class="icon-btn" id="motion" type="button" aria-pressed="false" title="Pause the moving lines">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="wave" d="M2 12c2.5 0 2.5-5 5-5s2.5 10 5 10 2.5-10 5-10 2.5 5 5 5"/><path class="flat" d="M2 12h20"/></svg>
+      <span class="sr">Pause motion</span>
+    </button>
+    <a class="btn primary sm" href="#install" data-mine>Download free</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <h1><span>Talk to your laptop.</span> <span>It actually does things.</span></h1>
+      <p class="lede">Say “Hey Pluto”. It clicks, types and opens things while you talk.</p>
+      <div class="ctas">
+        <a class="btn primary" data-os="windows" href="https://www.microsoft.com/store/productId/9MXX4L93VKB2?ocid=libraryshare" rel="noopener"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M3 5.6l7.4-1v6.9H3zM11.3 4.4L21 3v8.5h-9.7zM3 12.5h7.4v6.9L3 18.4zM11.3 12.5H21V21l-9.7-1.4z"/></svg>Get it from Microsoft Store</a>
+        <a class="btn ghost" data-os="mac" href="https://github.com/vedanth-raj/Pluto/releases/latest/download/Pluto-Mac.zip" download="Pluto-Mac.zip"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zm.8 1.8v8.9h14.4V6.3zM2 18.2h20v.6a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.8z"/></svg>Download for Mac</a>
+      </div>
+      <p class="fine" id="osnote">Free. Windows 10 and 11, and macOS 12 or newer. <a href="#install">How to install</a></p>
+    </div>
+
+    <div class="console" id="console" aria-label="Try Pluto on this page">
+      <div class="c-head">
+        <span class="orb md" aria-hidden="true"></span>
+        <div><b>Pluto</b><span class="c-state" id="cState">Ready</span></div>
+        <span class="c-note">Preview</span>
+      </div>
+      <div class="c-log" id="cLog" aria-live="polite">
+        <p class="msg pl">Hi. Tap a task below, type one, or press the mic and talk to this page.</p>
+      </div>
+      <canvas class="c-line" id="cLine" aria-hidden="true"></canvas>
+      <form class="c-input" id="cForm" autocomplete="off">
+        <button class="mic" id="cMic" type="button" aria-pressed="false" title="Let this page hear you">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+          <span class="sr">Let this page hear you</span>
+        </button>
+        <label class="sr" for="cText">Give Pluto a task</label>
+        <input id="cText" type="text" maxlength="80" placeholder="Ask Pluto or give it a task">
+        <button class="send" type="submit" title="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          <span class="sr">Send</span>
+        </button>
+      </form>
+      <div class="chips" id="chips">
+        <button type="button">Open WhatsApp</button>
+        <button type="button">Turn on night light</button>
+        <button type="button">Find my resume and open it</button>
+        <button type="button">Set a timer for 10 minutes</button>
+        <button type="button">Play lo-fi on YouTube</button>
+      </div>
+      <p class="c-fine" id="cFine">The mic only moves the lines. Nothing is recorded or sent.</p>
+    </div>
+  </div>
+  <p class="hint wrap" aria-hidden="true">Move, tap or scroll. The lines listen.</p>
+</section>
+
+<section class="say" id="features">
+  <div class="wrap say-in">
+    <div class="say-head rv">
+      <h2>Say it the way you’d say it to a person.</h2>
+      <p>No exact words, no menus. Pluto works out what you mean and does it on your laptop.</p>
+    </div>
+    <ol class="rows">
+      <li class="row rv"><q>Hang on… actually, open my mail.</q><div><h3>Talk the way you talk</h3><p>Interrupt it any time. Pause mid-sentence and it waits for the rest.</p></div></li>
+      <li class="row rv"><q>Click on reports.</q><div><h3>Acts while you talk</h3><p>Clicks, types and scrolls in whatever window is in front. Press Esc twice and it stops.</p></div></li>
+      <li class="row rv"><q>Find my Amazon applications.</q><div><h3>Does the whole job</h3><p>Uses your installed apps first, then your own signed-in Chrome. Tries another way when one fails.</p></div></li>
+      <li class="row rv"><q>Build me a habit tracker.</q><div><h3>Builds your ideas</h3><p>Designs it, writes the code, tests it and opens it. Publishes only when you say yes.</p></div></li>
+      <li class="row rv"><q>Where do I change the font?</q><div><h3>Sees your screen, if you let it</h3><p>It puts a ring around the answer. “Close your eyes” stops it looking.</p></div></li>
+      <li class="row rv"><q>Go offline.</q><div><h3>Works without internet</h3><p>An AI model on your computer keeps chatting, opening apps and changing settings.</p></div></li>
+      <li class="row rv"><q>Remember that I like dark mode.</q><div><h3>Remembers what matters</h3><p>Tell it once. Passwords and numbers are never kept.</p></div></li>
+      <li class="row rv"><q>Pay the electricity bill.</q><div><h3>Asks before it matters</h3><p>Paying, buying and publishing always wait for your yes. It never types passwords or codes.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="ctl" id="control">
+  <div class="wrap ctl-in">
+    <div class="ctl-copy rv">
+      <h2>A calm place to chat and see what Pluto is doing.</h2>
+      <p>Type or talk, watch tasks happen in plain words, stop anything with one click, and pick up any past conversation.</p>
+      <div class="tabs" role="tablist" aria-label="Pluto Control screens">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="shot" data-shot="panel-light">Chat</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-shot="panel-dark" tabindex="-1">Dark</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-shot="history-light" tabindex="-1">History</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-shot="connect-light" tabindex="-1">Connect</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="shot" data-shot="settings-light" tabindex="-1">Settings</button>
+      </div>
+    </div>
+    <div class="shot" id="shot" role="tabpanel">
+      <img class="on" data-name="panel-light" src="img/panel-light.png" width="960" height="1520" alt="Pluto Control: a chat where Pluto opens WhatsApp and builds a habit tracker website" decoding="async">
+      <img data-name="panel-dark" src="img/panel-dark.png" width="960" height="1520" alt="Pluto Control in dark mode" loading="lazy" decoding="async">
+      <img data-name="history-light" src="img/history-light.png" width="960" height="1520" alt="Pluto Control: past conversations" loading="lazy" decoding="async">
+      <img data-name="connect-light" src="img/connect-light.png" width="960" height="1520" alt="Pluto Control: connect your phone and other services" loading="lazy" decoding="async">
+      <img data-name="settings-light" src="img/settings-light.png" width="960" height="1520" alt="Pluto Control: settings" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Ready in three steps.</h2>
+      <p>A couple of clicks. Pluto’s own window does the rest and shows how far it is.</p>
+    </div>
+    <div class="oses">
+      <article class="osc rv" data-os="windows">
+        <h3>Windows <span>Windows 10 or 11, 64-bit</span></h3>
+        <ol>
+          <li>Get Pluto from the <b>Microsoft Store</b>. Microsoft has checked and signed it, so Windows doesn’t warn you.</li>
+          <li>Open <b>Pluto Control</b> from the Start menu. It shows the first steps and the permissions Pluto needs.</li>
+          <li>Say “Hey Pluto”. Updates come by themselves, through the Store.</li>
+        </ol>
+        <a class="btn primary" href="https://www.microsoft.com/store/productId/9MXX4L93VKB2?ocid=libraryshare" data-store rel="noopener"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M3 5.6l7.4-1v6.9H3zM11.3 4.4L21 3v8.5h-9.7zM3 12.5h7.4v6.9L3 18.4zM11.3 12.5H21V21l-9.7-1.4z"/></svg>Get it from Microsoft Store</a>
+        <p class="fine">No Store on your PC? <a href="https://github.com/vedanth-raj/Pluto/releases/latest/download/PlutoSetup.exe" download="PlutoSetup.exe">Download PlutoSetup.exe</a> instead. Windows may say it protected your PC: press More info, then Run anyway.</p>
+      </article>
+      <article class="osc rv" data-os="mac">
+        <h3>Mac <span>macOS 12 or newer, Apple silicon or Intel</span></h3>
+        <ol>
+          <li>Download and unzip <b>Pluto-Mac.zip</b>, then open <b>Install Pluto</b>.</li>
+          <li>The Mac says it can’t check the app, because Pluto isn’t signed with Apple. Go to <b>System Settings › Privacy &amp; Security</b> and press <b>Open Anyway</b>.</li>
+          <li><b>Pluto Control</b>, on your desktop, shows the permissions it still needs and takes you to each one. Then say “Hey Pluto”.</li>
+        </ol>
+        <a class="btn ghost" href="https://github.com/vedanth-raj/Pluto/releases/latest/download/Pluto-Mac.zip" download="Pluto-Mac.zip"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zm.8 1.8v8.9h14.4V6.3zM2 18.2h20v.6a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.8z"/></svg>Download for Mac</a>
+      </article>
+    </div>
+
+    <div class="oneline rv" id="oneline">
+      <div>
+        <h3>No warning to click through</h3>
+        <p>The direct downloads aren’t signed yet, so a computer asks before opening them. Paste one line instead: it gets the same installer, checks that it’s exactly the published file, and opens it.</p>
+      </div>
+      <div class="lines">
+        <div class="ln" data-os="mac"><span>Mac: open Terminal (Command+Space, type Terminal)</span><div><code id="lineMac">curl -fsSL https://main.dawsg4yjdurrr.amplifyapp.com/install.sh | bash</code><button type="button" class="copy" data-copy="lineMac">Copy</button></div></div>
+        <div class="ln" data-os="windows"><span>Windows: open Terminal or PowerShell from the Start menu</span><div><code id="lineWin">irm https://main.dawsg4yjdurrr.amplifyapp.com/install.ps1 | iex</code><button type="button" class="copy" data-copy="lineWin">Copy</button></div></div>
+        <p class="fine">Only paste a line like this from a site you trust. You can read what it does first: <a href="install.sh">for Mac</a>, <a href="install.ps1">for Windows</a>.</p>
+      </div>
+    </div>
+    <p class="keynote rv">A free Google Gemini key adds online answers, live talks and browser jobs. Pluto opens Google’s page for you and says what to press. <a href="guide.html">Read the full guide</a></p>
+  </div>
+</section>
+
+<section class="priv" id="privacy">
+  <div class="wrap priv-in">
+    <div class="sec-head rv">
+      <h2>Your laptop. Your rules.</h2>
+      <p>Pluto was made to be trusted with real work, so the careful parts are built in.</p>
+    </div>
+    <ul class="plist">
+      <li class="rv"><b>Speech stays on your PC</b> Unless you let Pluto see, listening and Pluto’s voice run on your laptop. Audio is never saved.</li>
+      <li class="rv"><b>Its eyes are closed until you say yes</b> Then, only while you talk, your voice and about one picture a second go to Google’s Gemini Live with your own key. Never while a password box, bank page or private window is open.</li>
+      <li class="rv"><b>Never your passwords</b> It won’t type passwords, codes, card or ID numbers.</li>
+      <li class="rv"><b>Asks first</b> Paying, buying and posting publicly always need your yes. Sending or deleting asks first unless that’s exactly what you asked for.</li>
+      <li class="rv"><b>History on your PC</b> Conversations stay on your laptop. Turn saving off or clear it any time.</li>
+      <li class="rv"><b>Quiet during calls</b> When another app uses the mic, Pluto closes it completely.</li>
+    </ul>
+    <div class="online rv">
+      <h3>What goes online</h3>
+      <p>Your words, the last few lines of the conversation, your open apps’ names and what you asked Pluto to remember go to Google Gemini with your own key; for tasks, a picture of the screen or page too. On a free key, Google may use them to improve its products, and its reviewers may read them. For anything private, say “go offline”. Usage numbers are off unless you turn them on.</p>
+      <a class="more" href="privacy.html">Privacy in full</a>
+    </div>
+  </div>
+</section>
+
+<section class="specs" id="requirements">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Runs on the laptop you already have.</h2></div>
+    <dl class="spec-grid rv">
+      <div><dt>Windows or Mac</dt><dd>Windows 10 or 11, or macOS 12 or newer</dd></div>
+      <div><dt>8 GB memory</dt><dd>16 GB recommended</dd></div>
+      <div><dt>5 to 10 GB free</dt><dd>disk space</dd></div>
+      <div><dt>A microphone</dt><dd>the built-in one is fine</dd></div>
+      <div><dt>NVIDIA graphics</dt><dd>optional, faster listening on Windows</dd></div>
+      <div><dt>Free Gemini key</dt><dd>optional, for online tasks</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap faq-in">
+    <div class="sec-head rv"><h2>Questions, answered.</h2></div>
+    <div class="qs rv">
+      <details><summary>Is Pluto really free?</summary><div><p>Yes, for personal, school and other noncommercial use. Online features use Google Gemini with your own free key, and everything else runs on your PC.</p></div></details>
+      <details><summary>Does it send my voice to the cloud?</summary><div><p>Not unless you let Pluto see. Speech recognition and Pluto’s voice run on your laptop, and audio is never saved. If you say yes to its eyes, your voice goes to Google’s Gemini Live while you talk to it, together with pictures of your screen and camera. Otherwise, when online, the words of your question (with the last few lines of the conversation, your open apps’ names and what you asked Pluto to remember), and for tasks a picture of your screen or the page, are sent to Google Gemini with your own key. Google says it may use what free keys send to improve its products, and that people may review it, so use “go offline” for anything private.</p></div></details>
+      <details><summary>What can it do without internet?</summary><div><p>Answer questions with a local AI model chosen for your PC, open apps and websites, read your screen and remember things. Tasks that click through websites need the internet.</p></div></details>
+      <details><summary>Will it do anything without asking me?</summary><div><p>Everyday steps like opening apps or searching happen right away, and so does sending or deleting something when that’s exactly what you asked for. Paying, buying and publishing always wait for your yes, and so does sending or deleting anything you didn’t ask for.</p></div></details>
+      <details><summary>Windows says “Windows protected your PC”. Is that normal?</summary><div><p>Only for the direct download, which isn’t code-signed yet: click <b>More info</b>, then <b>Run anyway</b>. To skip it, <a href="https://www.microsoft.com/store/productId/9MXX4L93VKB2?ocid=libraryshare" rel="noopener">get Pluto from the Microsoft Store</a> instead: Microsoft has checked and signed that one. Pluto itself goes into your own user folder. Windows may ask for permission if a part Pluto needs isn’t on your PC yet.</p></div></details>
+      <details><summary>Is the Mac version the same as the Windows one?</summary><div><p>Nearly. Both talk, see, click, type, show you where, work in your browser, build projects and work offline. On Windows, Pluto can also send WhatsApp messages in the desktop app and understand spoken Hindi and Telugu on an NVIDIA card. On a Mac the talk key is Control+Option+R. The <a href="guide.html#differences">guide</a> lists every difference.</p></div></details>
+      <details><summary>How do I uninstall it?</summary><div><p>Windows: Settings, Apps, Installed apps, <b>Pluto</b>, Uninstall. It removes Pluto, its shortcuts and its data. Mac: turn Pluto off, then delete Pluto and Pluto Control from Applications, and the folder <b>~/Library/Application Support/Pluto</b>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="hello">
+  <div class="wrap end-in rv">
+    <h2>Say hello to Pluto.</h2>
+    <p>Free. One small download, then it sets itself up.</p>
+    <div class="ctas">
+      <a class="btn primary" data-os="windows" href="https://www.microsoft.com/store/productId/9MXX4L93VKB2?ocid=libraryshare" rel="noopener"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M3 5.6l7.4-1v6.9H3zM11.3 4.4L21 3v8.5h-9.7zM3 12.5h7.4v6.9L3 18.4zM11.3 12.5H21V21l-9.7-1.4z"/></svg>Get it from Microsoft Store</a>
+      <a class="btn ghost" data-os="mac" href="https://github.com/vedanth-raj/Pluto/releases/latest/download/Pluto-Mac.zip" download="Pluto-Mac.zip"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M4 4.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zm.8 1.8v8.9h14.4V6.3zM2 18.2h20v.6a1.7 1.7 0 0 1-1.7 1.7H3.7A1.7 1.7 0 0 1 2 18.8z"/></svg>Download for Mac</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#top"><span class="orb sm" aria-hidden="true"></span>Pluto</a>
+    <nav aria-label="More"><a href="https://github.com/vedanth-raj/Pluto" rel="noopener">GitHub</a><a href="https://github.com/vedanth-raj/Pluto/releases" rel="noopener">Release notes</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="https://github.com/vedanth-raj/Pluto/blob/main/LICENSE" rel="noopener">License</a></nav>
+    <small>© 2026 Pluto.</small>
+  </div>
+</footer>
+</body>
+</html>

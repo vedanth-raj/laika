@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pluto and your privacy</title>
+<meta name="description" content="What stays on your computer, what goes online and when, what the optional usage numbers contain, and how to delete everything.">
+<link rel="canonical" href="https://main.dawsg4yjdurrr.amplifyapp.com/privacy.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="main.js?v=2"></script>
+</head>
+<body class="quiet">
+<canvas class="field" id="field" aria-hidden="true"></canvas>
+<header class="nav scrolled" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="./" aria-label="Pluto home"><span class="orb sm" aria-hidden="true"></span>Pluto</a>
+    <nav class="links"><a href="./#features">Features</a><a href="./#install">Install</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a></nav>
+    <button class="icon-btn" id="motion" type="button" aria-pressed="false" title="Pause the moving lines"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wave" d="M2 12c2.5 0 2.5-5 5-5s2.5 10 5 10 2.5-10 5-10 2.5 5 5 5"/><path class="flat" d="M2 12h20"/></svg><span class="sr">Pause motion</span></button><a class="btn primary sm" href="./#install">Download free</a>
+  </div>
+</header>
+<main class="doc">
+  <p class="kicker">Privacy</p>
+  <h1>What stays, what goes, and who decides</h1>
+  <p class="lead">You decide. Pluto has no ads and sells nothing. This page covers Pluto 1.3 on Windows and Mac. Last changed 16 December 2026.</p>
+
+  <h2>On your computer only</h2>
+  <ul><li><b>Listening for "Hey Pluto"</b> and turning your speech into words, and Pluto's own voice.</li><li>Your conversations, memory, timers, settings, documents and Gemini key.</li><li>Pluto's log, with what you asked and what Pluto did. You can shorten it or clear it.</li></ul>
+
+  <h2>To Google Gemini, with your own key</h2>
+  <p>Only if you add a key, and never in offline mode:</p>
+  <ul><li><b>When you ask something:</b> your words, the last few lines of the talk, the names of your open apps, what you asked Pluto to remember, and your recent requests.</li>
+    <li><b>For a job, or a question about your screen or a document:</b> a picture of the screen or page, or that document.</li>
+    <li><b>In a live talk, only if you said Pluto may see:</b> your voice, and about one picture a second of your screen and camera, while you talk. The screen isn't sent while a password box, a password manager, a bank or payment page, a private window or the lock screen is showing. Pluto goes by the windows' titles, so it can miss one.</li></ul>
+  <p>On a free key, <a href="https://ai.google.dev/gemini-api/terms#data-use-unpaid" rel="noopener">Google may use this to improve its products, and people may review it</a>. Use "go offline" for anything private.</p>
+
+  <h2>Your account, if you make one</h2>
+  <p>It's a mail address and a password, kept by Amazon Cognito in Mumbai. Pluto works without one. It's for sending feedback and getting answers. Delete it in Settings at any time, and the address is gone.</p>
+
+  <h2>Feedback, when you press Send</h2>
+  <p>Your words, your mail address, Pluto's version and your kind of computer go to Pluto's maker as a mail. Only the kind of feedback and the stars are also counted, without who sent them. If you send just the stars, only the stars, the version, and Windows or Mac are sent.</p>
+
+  <h2 id="usage">Usage numbers, only if you say yes</h2>
+  <p>They're <b>off</b> until you switch them on, in the first steps or in Settings, Privacy. This is all that is sent, at most a few times a day:</p>
+  <pre>{
+  "id": "a random number made on your computer",
+  "day": "2026-12-16",
+  "version": "1.3.1",
+  "os": "windows",
+  "os_version": "11",
+  "arch": "x64",
+  "used": { "wake": 4, "timer": 1, "browser": 2 },
+  "errors": { "voice.py:210 OSError": 1 }
+}</pre>
+  <ul><li><b>"used"</b> counts kinds of things, from a fixed list of 21. It can't hold your words, names, files, apps or websites.</li>
+    <li><b>"errors"</b> are places in Pluto's own code, without their messages.</li>
+    <li>The number isn't linked to your account. Your internet address reaches Amazon's servers, as with any website, but Pluto's maker doesn't log or store it.</li>
+    <li>Settings shows you the exact numbers before and after they're sent.</li>
+    <li>They delete themselves after 400 days. <b>Switch it off, and what was sent under your number is deleted.</b></li></ul>
+  <p>They answer simple questions: how many people use Pluto, on which system, what they use, and what breaks.</p>
+
+  <h2>Only if you connect them</h2>
+  <p>Your phone (messages pass through Telegram), a backup AI (your questions also go to the service you pick), and add-ons or connectors such as Canva or Notion (what Pluto asks them goes to them).</p>
+
+  <h2>This website</h2>
+  <p>No cookies and no tracking. Google Fonts sends the letters, and Amazon hosts the pages. The downloads come from GitHub, which counts them.</p>
+
+  <h2>Questions</h2>
+  <p>Use the speech bubble in Pluto Control, or open an <a href="https://github.com/vedanth-raj/Pluto/issues" rel="noopener">issue on GitHub</a>.</p>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="./"><span class="orb sm" aria-hidden="true"></span>Pluto</a>
+    <nav><a href="https://github.com/vedanth-raj/Pluto" rel="noopener">GitHub</a><a href="guide.html">Guide</a><a href="privacy.html">Privacy</a><a href="https://github.com/vedanth-raj/Pluto/blob/main/LICENSE" rel="noopener">License</a></nav>
+    <small>© 2026 Pluto.</small>
+  </div>
+</footer>
+</body>
+</html>

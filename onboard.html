@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pluto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235b8cff'/%3E%3Cstop offset='.35' stop-color='%239b7bea'/%3E%3Cstop offset='.65' stop-color='%23e07a92'/%3E%3Cstop offset='1' stop-color='%23f4a95c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23a)'/%3E%3C/svg%3E">
+<!-- One page for three moments, in the look of Pluto Control: installing (PlutoSetup.exe, or Install Pluto on a Mac), waking up,
+     and the first steps (account, Gemini key, "Hey Pluto"). It talks only to this computer. -->
+<style>
+:root{
+  --bg:#f5f6fa;--surface:#fff;--surface2:#f0f2f7;--line:#e6e8ef;--line2:#d9dce5;--text:#15171c;--muted:#6b7180;--faint:#9aa0ad;
+  --accent:#4a63f0;--accent-soft:#eef1ff;--on-accent:#fff;--ok:#13915a;--danger:#c93030;--star:74,99,240;
+  --shadow:0 2px 6px rgba(17,24,39,.05),0 24px 60px rgba(17,24,39,.10);--ease:cubic-bezier(.22,.8,.24,1);color-scheme:light
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1115;--surface:#171a20;--surface2:#1d2128;--line:#262a33;--line2:#323743;--text:#e9ebf1;--muted:#9aa0ad;--faint:#7c8290;
+  --accent:#7b8dff;--accent-soft:#1f2645;--on-accent:#0f1115;--ok:#3fcf8e;--danger:#ff7b7b;--star:214,220,255;
+  --shadow:0 24px 60px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#0f1115;--surface:#171a20;--surface2:#1d2128;--line:#262a33;--line2:#323743;--text:#e9ebf1;--muted:#9aa0ad;--faint:#7c8290;
+  --accent:#7b8dff;--accent-soft:#1f2645;--on-accent:#0f1115;--ok:#3fcf8e;--danger:#ff7b7b;--star:214,220,255;
+  --shadow:0 24px 60px rgba(0,0,0,.45);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
+  font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100%;display:grid;place-items:center;padding:34px 20px}
+section{width:100%;max-width:460px;display:none;flex-direction:column;align-items:center;text-align:center;animation:rise .5s var(--ease)}
+section.on{display:flex}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+h1{margin:26px 0 6px;font-size:27px;line-height:1.2;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;color:var(--muted);text-wrap:pretty}
+.small{font-size:13px}
+
+/* Pluto, and its moon going round */
+.planet{--d:150px;position:relative;width:var(--d);height:var(--d);flex:none}
+.planet.s{--d:84px}
+.planet i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#5b8cff,#9b7bea,#e07a92,#f4a95c,#6cc6f0,#5b8cff);animation:spin 9s linear infinite}
+.planet i:nth-child(2){filter:blur(calc(var(--d)*.2));opacity:.55;transform:scale(1.06)}
+.planet b{position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.8),rgba(255,255,255,.06) 56%);mix-blend-mode:soft-light}
+.moon{position:absolute;left:50%;top:50%;width:calc(var(--d)*.13);height:calc(var(--d)*.13);margin:calc(var(--d)*-.065);border-radius:50%;
+  background:linear-gradient(135deg,#dfe4ff,#8b94c9);box-shadow:0 0 14px rgba(140,155,255,.65);
+  transform:translate(calc(var(--d)*.78),calc(var(--d)*-.14));animation:orbit 7s linear infinite}
+.busy .planet i{animation-duration:3.4s}.busy .moon{animation-duration:3.6s}
+.busy .planet{animation:breathe 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.035)}}
+/* an ellipse seen from the side: in front of Pluto on the way there, behind it on the way back */
+@keyframes orbit{
+  0%{transform:translate(calc(var(--d)*.78),calc(var(--d)*-.14)) scale(1);z-index:2}
+  12.5%{transform:translate(calc(var(--d)*.55),calc(var(--d)*.07)) scale(1.1);z-index:2}
+  25%{transform:translate(0,calc(var(--d)*.2)) scale(1.16);z-index:2}
+  37.5%{transform:translate(calc(var(--d)*-.55),calc(var(--d)*.2)) scale(1.1);z-index:2}
+  50%{transform:translate(calc(var(--d)*-.78),calc(var(--d)*.14)) scale(1);z-index:2}
+  50.1%{z-index:-1}
+  62.5%{transform:translate(calc(var(--d)*-.55),calc(var(--d)*-.07)) scale(.86);z-index:-1}
+  75%{transform:translate(0,calc(var(--d)*-.2)) scale(.8);z-index:-1}
+  87.5%{transform:translate(calc(var(--d)*.55),calc(var(--d)*-.2)) scale(.86);z-index:-1}
+  99.9%{z-index:-1}
+  100%{transform:translate(calc(var(--d)*.78),calc(var(--d)*-.14)) scale(1);z-index:2}}
+.planet{isolation:isolate}
+
+.card{width:100%;margin-top:24px;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.in{width:100%;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);outline:none;transition:border-color .2s,box-shadow .2s}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.in::placeholder{color:var(--faint)}
+#code{font-size:24px;letter-spacing:.34em;text-align:center;font-variant-numeric:tabular-nums;height:56px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;font-size:14px}
+.btn{height:44px;padding:0 20px;border-radius:12px;font-weight:600;background:var(--surface2);transition:transform .15s,filter .2s,background .2s}
+.btn:hover{background:var(--line)}.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.go{width:100%;margin-top:18px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent)}
+.btn.go:hover{filter:brightness(1.07)}
+.link{color:var(--accent);padding:6px;border-radius:8px;font-size:13.5px}
+.link:hover{text-decoration:underline}
+.link.soft{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line2);transition:background .2s;pointer-events:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.err{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--danger)}
+.foot{margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+
+/* installing */
+.bar{width:100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:26px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5b8cff,#9b7bea,#e07a92,#f4a95c);transition:width .7s var(--ease)}
+.now{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:left}
+.say{width:100%;min-height:122px;margin-top:24px;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:left;transition:opacity .35s}
+.say.out{opacity:0}
+.say small{display:block;font-size:12.5px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.say div{font-size:16px;line-height:1.45;color:var(--text);text-wrap:pretty}
+.say span{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+
+/* the key, step by step */
+ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:n}
+ol li{position:relative;padding:0 0 14px 40px;counter-increment:n;font-size:14.5px;color:var(--text)}
+ol li::before{content:counter(n);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:650}
+ol li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:30px;bottom:5px;width:1px;background:var(--line2)}
+ol li span{color:var(--muted);font-size:13.5px;display:block}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ul li{position:relative;padding-left:20px;font-size:14px;color:var(--muted)}ul li b{color:var(--text);font-weight:600}
+ul li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+kbd{font:600 13px/1 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding:3px 8px;border-radius:7px;background:var(--surface2);border:1px solid var(--line2);white-space:nowrap}
+.rel{position:relative}.rel .in{padding-right:74px}
+.rel .link{position:absolute;right:6px;top:6px;height:32px}
+.two{display:flex;gap:10px}.two .in{flex:1;min-width:0}
+.share{display:flex;gap:12px;align-items:flex-start;width:100%;margin-top:18px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);font-size:12.5px;line-height:1.5;color:var(--muted);text-align:left;cursor:pointer}
+.share b{display:block;font-size:13.5px;font-weight:600;color:var(--text)}.share input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none}.share button{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+#sharePre{width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--text) 5%,transparent);font:11.5px/1.5 ui-monospace,Consolas,Menlo,monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+.note{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.tick{width:74px;height:74px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);display:grid;place-items:center;animation:pop .5s var(--ease)}
+.tick svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;animation:draw .6s .15s var(--ease) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.try{display:grid;gap:8px;width:100%;margin-top:22px}
+.try div{padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left;font-size:14.5px}
+.dots{display:flex;gap:7px;margin-top:20px}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line2)}
+.dots i.on{width:22px;background:var(--accent)}
+@media (max-height:660px){.planet{--d:104px}.planet.s{--d:64px}h1{margin-top:18px;font-size:23px}main{padding:22px 20px}.say{margin-top:16px;min-height:108px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+.pickone{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;margin:0 0 9px;border-radius:14px;border:1px solid var(--line);cursor:pointer;text-align:left;transition:border-color .2s,background .2s}.pickone:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.pickone input{margin:3px 0 0;width:17px;height:17px;accent-color:var(--accent);flex:none}.pickone b{display:block;font-size:14.5px}.pickone small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}.pickone .tag{margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:600;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}.pickone .tag.best{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+
+<section id="hello">
+  <div class="planet"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1 id="helloT">Meet Pluto</h1>
+  <p id="helloP">A voice assistant that lives on your computer. One question now, then the downloads run by themselves.</p>
+  <form class="card" id="helloF" autocomplete="off">
+    <label for="name">What should Pluto call you?</label>
+    <input class="in" id="name" maxlength="40" placeholder="Your first name">
+    <div class="row"><span id="startL">Start Pluto when the computer starts</span><span class="sw"><input type="checkbox" id="startup" checked aria-labelledby="startL"><i></i></span></div>
+    <button class="btn go" id="helloGo">Install Pluto</button>
+    <p class="note" id="helloN">Checking this computer…</p>
+  </form>
+  <p class="small" style="margin-top:14px">Free for personal, school and other noncommercial use. <button class="link" id="lic" type="button" style="font-size:13px;padding:0">Read the license</button></p>
+</section>
+
+<section id="install" class="busy">
+  <div class="planet"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1 id="insT">Installing Pluto</h1>
+  <p id="insP">You can use your computer meanwhile. Keep this window open.</p>
+  <div class="bar" role="progressbar" aria-label="Setup" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+  <div class="now"><span id="step" aria-live="polite">Getting ready…</span><span id="pct">0%</span></div>
+  <div class="say" id="say"><small></small><div></div><span></span></div>
+</section>
+
+<section id="error">
+  <div class="planet s"><i></i><i></i><b></b></div>
+  <h1 id="errT">Setup stopped</h1>
+  <p id="errP" role="alert"></p>
+  <div class="foot"><button class="btn go" id="retry" style="width:auto;margin:8px 0 0">Try again</button><button class="btn" id="showlog" style="margin-top:8px">Show the details</button></div>
+  <p class="note" id="errN">What was already downloaded is kept, so trying again is quicker.</p>
+</section>
+
+<section id="account">
+  <div class="planet s"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1 id="accT">Create your Pluto account</h1>
+  <p id="accP"></p>
+  <form class="card" id="accF">
+    <div id="fMail"><label for="mail">Mail address</label><input class="in" id="mail" type="email" autocomplete="username" placeholder="The one you use every day"></div>
+    <div id="fCode" hidden><label for="code">The 6 numbers from the mail</label><input class="in" id="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="000000"></div>
+    <div id="fPass" style="margin-top:14px"><label for="pass" id="passL">Password</label>
+      <div class="rel"><input class="in" id="pass" type="password" autocomplete="new-password"><button class="link" id="eye" type="button" aria-pressed="false">Show</button></div></div>
+    <button class="btn go" id="accGo">Create account</button>
+    <div class="err" id="accE" role="alert"></div>
+    <div class="foot" style="margin-top:0"><button class="link" type="button" id="accSwap"></button><button class="link" type="button" id="accAlt" hidden></button></div>
+  </form>
+  <button class="link soft" id="accLater" style="margin-top:12px">Later</button>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+<section id="key">
+  <div class="planet s"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1>Give Pluto its quick brain</h1>
+  <p>Connect a free key from Google (for Live Talk &amp; search) or Groq/OpenRouter (for fastest replies). Paste any key below.</p>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="studio" type="button" style="margin-top:0;flex:1">Get Gemini key</button><button class="btn" id="groqbtn" type="button" style="flex:1">Get Groq key (fast)</button></div>
+    <ol>
+      <li>Sign in with your account and create an API key.<span>Only you type your password. Pluto never does.</span></li>
+      <li>Press copy next to your key, then come back here and press Paste.</li>
+    </ol>
+    <label for="gkey">Your API key (Gemini, Groq, OpenRouter, or OpenAI)</label>
+    <div class="two"><input class="in" id="gkey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste any API key here"><button class="btn" id="paste" type="button">Paste</button></div>
+    <div class="err" id="keyE" role="alert"></div>
+    <p class="note" style="margin-top:4px">The key stays on this computer and routes directly to your chosen provider. Say "go offline" any time to keep everything on this laptop.</p>
+  </div>
+  <button class="link soft" id="keyLater" style="margin-top:12px">Later</button>
+  <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+</section>
+
+<section id="eyes">
+  <div class="planet s"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1>May Pluto see, too?</h1>
+  <p>While you talk to it, Pluto can look at your screen and your camera and answer out loud, like someone on a video call.</p>
+  <div class="card">
+    <ul>
+      <li><b>Only while you talk to Pluto.</b> You always see that it's looking.</li>
+      <li><b>It goes to Google.</b> Your voice and about one picture a second go to Google's Gemini with your key. On the free tier, Google may use them to improve its products, and people may review them.</li>
+      <li><b>Some things stay hidden.</b> The screen isn't sent while a password box, a bank or payment page or a private window is open.</li>
+      <li><b>You can stop any time.</b> Say "close your eyes", or switch it off in Settings.</li>
+    </ul>
+    <button class="btn go" id="eyesYes" type="button">Yes, let Pluto see</button>
+    <button class="btn" id="eyesNo" type="button" style="width:100%;margin-top:10px">No, keep its eyes closed</button>
+    <div class="err" id="eyesE" role="alert"></div>
+  </div>
+  <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+</section>
+
+<section id="brain">
+  <div class="planet s"><i></i><i></i><b></b><div class="moon"></div></div>
+  <h1>Should Pluto work without internet, too?</h1>
+  <p id="brP">An offline brain lives on this computer: it answers when there's no internet, and keeps private questions here. It downloads while you use Pluto.</p>
+  <div class="card">
+    <div id="brList" role="radiogroup" aria-label="Offline brains that suit this computer"><p class="note">Looking at this computer…</p></div>
+    <button class="btn go" id="brGo" type="button" disabled>Download it</button>
+    <div class="err" id="brE" role="alert"></div>
+    <p class="note" id="brN" style="margin-top:4px"></p>
+  </div>
+  <button class="link soft" id="brLater" style="margin-top:12px">Not now</button>
+  <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+</section>
+
+<section id="ready">
+  <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1 id="readyT">Pluto is listening</h1>
+  <p id="readyP">Say "Hey Pluto" now, and wait for its "Yes?".</p>
+  <div class="try"><div>"What's on my screen?"</div><div>"Set a timer for 10 minutes"</div><div>"What can you do?"</div></div>
+  <label class="share" for="share"><input type="checkbox" id="share"><span><b>Help make Pluto better</b> Share anonymous usage numbers: how often each kind of thing is used, and errors. Never your words, names, files or pictures. <button type="button" id="shareWhat">See exactly what's sent</button></span></label>
+  <pre id="sharePre" hidden></pre>
+  <button class="btn go" id="finish">Open Pluto Control</button>
+  <p class="note" style="text-align:center">It's the chat panel, also on your desktop as "Pluto Control".</p>
+  <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+</section>
+
+</main>
+<script>
+"use strict";
+const CFG=/*PLUTO*/{"mode":"file"}/*PLUTO*/;  // how this page was opened: setup (the installer), welcome (Pluto itself) or file (waking up; a Mac's installer)
+const $=id=>document.getElementById(id),mac=/Mac/.test(navigator.platform);
+const qs=new URLSearchParams(location.search);if(/^(light|dark)$/.test(qs.get("theme")||""))document.documentElement.dataset.theme=qs.get("theme");
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",cache:"no-store",headers:{"X-Pluto-Token":CFG.token||"",...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({error:"Pluto didn't answer."}));if(!r.ok&&!j.error)j.error="Pluto didn't answer.";return j}
+const GONE={error:"Pluto isn't answering. Is it still running?"};
+let shown="";
+function show(id){if(shown===id)return;shown=id;for(const s of document.querySelectorAll("section"))s.classList.toggle("on",s.id===id);scrollTo(0,0);
+  const f={account:"mail",hello:"name"}[id];if(f)setTimeout(()=>$(f).focus(),60);if(id==="install")talk()}
+
+/* a quiet sky */
+(()=>{const c=$("sky"),x=c.getContext("2d");let w,h,stars;
+  const size=()=>{const r=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+    stars=Array.from({length:Math.round(w*h/9000)},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.2,v:2+Math.random()*7,p:Math.random()*6.3}))};
+  const draw=t=>{x.clearRect(0,0,w,h);const k=getComputedStyle(document.documentElement).getPropertyValue("--star").trim();
+    for(const s of stars){const y=(s.y+h-(t/1000*s.v)%h)%h;x.fillStyle=`rgba(${k},${(.12+.16*(1+Math.sin(t/1400+s.p))).toFixed(3)})`;x.beginPath();x.arc(s.x,y,s.r,0,7);x.fill()}
+    if(!calm)requestAnimationFrame(draw)};
+  addEventListener("resize",()=>{size();if(calm)draw(0)});size();requestAnimationFrame(draw)})();
+
+/* something to read while it loads */
+const WORDS="Words worth keeping",MOON="The other Pluto";
+const SAY=[
+  ["Tip",'Say "Hey Pluto, what\'s on my screen?" and it has a look.'],
+  [WORDS,"We are all in the gutter, but some of us are looking at the stars.","Oscar Wilde, 1892"],
+  ["Tip","You can talk over Pluto at any time. It stops and listens."],
+  [MOON,"A day on Pluto lasts more than six days on Earth."],
+  ["Tip",'"Remind me at 6 to call Mom." Pluto rings, even if it was restarted meanwhile.'],
+  [WORDS,"If I have seen further, it is by standing on the shoulders of giants.","Isaac Newton, in a letter, 1675"],
+  ["Tip",'Say "go offline" and nothing you say leaves this computer.'],
+  [MOON,"The name was the idea of Venetia Burney, an 11-year-old in Oxford, in 1930."],
+  ["Tip","Pluto never types passwords, codes or card numbers, and it always asks before it pays for anything."],
+  [WORDS,"Hitch your wagon to a star.","Ralph Waldo Emerson, 1870"],
+  ["Tip",'Not sure what to say? Ask "What can you do?"'],
+  [MOON,"Sunlight needs about five and a half hours to get to Pluto."],
+  ...(mac?[]:[["Tip","Press Ctrl+Alt+R to talk without saying \"Hey Pluto\"."]]),
+  [WORDS,"If you shed tears when you miss the sun, you also miss the stars.","Rabindranath Tagore, Stray Birds, 1916"],
+  ["Tip","Pluto also understands Hindi and Telugu. Switch them on in Settings."],
+  [WORDS,"A journey of a thousand miles begins with a single step.","Lao Tzu"],
+  ["Tip",'Done for now? Say "bye". Pluto waits quietly for the next "Hey Pluto".'],
+  [MOON,"It has five moons. The biggest, Charon, is half as wide as Pluto itself."]];
+let at=qs.has("at")?+qs.get("at"):Math.floor(Math.random()*SAY.length),talking=0;
+function line(){const [a,b,c]=SAY[at++%SAY.length],s=$("say").children;s[0].textContent=a;s[1].textContent=a===WORDS?"“"+b+"”":b;s[2].textContent=c||""}
+function talk(){if(talking)return;line();talking=setInterval(()=>{$("say").classList.add("out");setTimeout(()=>{line();$("say").classList.remove("out")},calm?0:350)},7500)}
+
+/* installing: each step, its share of the bar, and how long it usually takes (the bar creeps when there's no exact number) */
+const STEPS={check:["Checking this computer",2,6],tools:["Getting its own Python",12,40],files:["Copying Pluto",3,10],packages:["Setting up its engine",30,120],
+  voice:["Downloading its voice",24,60],ears:["Teaching it to hear",24,90],finish:["Finishing touches",5,12]};
+const order=Object.keys(STEPS);let step="",since=0,exact=null,high=0,waking=false,went=false;
+function paint(){let p=0;if(step)for(const k of order){const [,w,secs]=STEPS[k];if(k===step){p+=w*(exact!=null?exact/100:.92*(1-Math.exp(-(Date.now()-since)/1000/secs*1.6)));break}p+=w}
+  high=Math.max(high,Math.min(99,p));$("fill").style.width=high+"%";$("pct").textContent=Math.round(high)+"%";document.querySelector(".bar").setAttribute("aria-valuenow",Math.round(high))}
+setInterval(()=>{if(shown==="install"&&!waking)paint()},800);
+function wake(){if(waking)return;waking=true;$("insT").textContent="Waking Pluto up";$("insP").textContent="Loading its ears, its voice and its brain. This takes up to a minute.";
+  $("step").textContent="Almost there…";$("pct").textContent="";const f=$("fill");f.style.transition="none";f.style.width="6%";void f.offsetWidth;f.style.transition="width 45s cubic-bezier(.1,.7,.2,1)";f.style.width="94%"}
+function progress(s){
+  if(!s||went)return;
+  if(s.info)info(s.info);
+  if(s.go&&/^http:\/\/127\.0\.0\.1:\d+\//.test(s.go)){went=true;$("fill").style.transition="width .4s";$("fill").style.width="100%";setTimeout(()=>location.replace(s.go),450);return}
+  if(s.error){$("errP").textContent=s.error;waking=false;show("error");return}
+  if(s.phase==="hello")return show("hello");
+  if(s.phase==="wake"){show("install");return wake()}
+  if(s.phase==="install"){if(waking){waking=false;$("fill").style.transition=""}
+    if(s.step&&s.step!==step&&STEPS[s.step]){step=s.step;since=Date.now()}
+    exact=typeof s.pct==="number"?s.pct:null;$("step").textContent=STEPS[step]?STEPS[step][0]+(s.note?": "+s.note:"…"):"Getting ready…";show("install");paint()}
+}
+let known=false;
+function info(i){if(known)return;known=true;if(i.name&&!$("name").value)$("name").value=i.name;
+  if(i.update){$("helloT").textContent="Update Pluto";$("helloP").textContent="Your name, key, settings and history stay. Pluto closes during the update and opens again by itself.";$("helloGo").textContent="Update Pluto"}
+  $("insT").textContent=i.update?"Updating Pluto":"Installing Pluto";if(typeof i.startup==="boolean")$("startup").checked=i.startup;
+  $("helloN").textContent=(i.gb>=.6?"About "+i.gb+" GB to download.":"Almost everything is here already, so this is quick.")+(i.missing&&i.missing.length?" Also installs "+i.missing.join(", ")+" (free), which Pluto needs.":"")}
+$("helloF").onsubmit=async e=>{e.preventDefault();$("helloGo").disabled=true;const r=await api("/start",{name:$("name").value.trim(),startup:$("startup").checked}).catch(()=>GONE);
+  $("helloGo").disabled=false;if(r.error){$("helloN").textContent=r.error;return}progress({phase:"install"})};
+$("lic").onclick=()=>api("/open",{what:"license"}).catch(()=>{});
+$("showlog").onclick=()=>api("/open",{what:"log"}).catch(()=>{});
+$("retry").onclick=async()=>{if(CFG.mode==="welcome")return location.reload();high=0;step="";await api("/start",{again:true}).catch(()=>{});progress({phase:"install"})};
+
+/* the account */
+const ABOUT="It lets you send feedback and get answers. Pluto's maker sees your mail address, never what you say or do with Pluto.";
+let how="up",sentTo="",secret="";
+const FORMS={up:["Create your Pluto account","Create account","I have an account","",1,0,1],in:["Welcome back","Sign in","Create an account","Forgot password?",1,0,1],
+  code:["Check your mail","Confirm","Use another address","Send a new code",0,1,0],forgot:["Forgot your password?","Mail me a code","Back","",1,0,0],reset:["Choose a new password","Save and sign in","Back","Send a new code",0,1,1]};
+function form(h,msg){how=h;const [t,go,swap,alt,m,c,p]=FORMS[h];$("accT").textContent=t;$("accGo").textContent=go;$("accSwap").textContent=swap;$("accAlt").textContent=alt;$("accAlt").hidden=!alt;
+  $("fMail").hidden=!m;$("fCode").hidden=!c;$("fPass").hidden=!p;$("accP").hidden=h==="in";
+  $("accP").textContent=h==="code"||h==="reset"?"I sent 6 numbers to "+sentTo+". The mail can take a minute; look in spam too.":h==="forgot"?"I'll mail you a code to choose a new one.":ABOUT;
+  $("passL").textContent=h==="reset"?"New password":"Password";$("pass").autocomplete=h==="in"?"current-password":"new-password";$("pass").placeholder=h==="in"?"Your password":"8 or more, with a letter and a number";
+  if(h==="reset")$("pass").value="";$("code").value="";$("accE").textContent=msg||"";if(shown==="account")setTimeout(()=>$(c?"code":"mail").focus(),50)}
+const acc=b=>api("/api/account",b).catch(()=>GONE);
+$("accF").onsubmit=async e=>{e.preventDefault();const b=$("accGo"),mail=$("mail").value.trim(),password=$("pass").value,code=$("code").value;if(b.disabled)return;$("accE").textContent="";b.disabled=true;let r;
+  if(how==="up"){r=await acc({action:"signup",mail,password});if(!r.error){sentTo=mail;secret=password;form("code")}}
+  else if(how==="in"){r=await acc({action:"signin",mail,password});if(r.kind==="confirm"){sentTo=mail;secret=password;await acc({action:"resend",mail});b.disabled=false;return form("code")}if(!r.error)await next()}
+  else if(how==="code"){r=await acc({action:"confirm",mail:sentTo,code,password:secret});if(!r.error){secret="";await next()}}
+  else if(how==="forgot"){r=await acc({action:"forgot",mail});if(!r.error){sentTo=mail;form("reset")}}
+  else{r=await acc({action:"reset",mail:sentTo,code,password});if(!r.error)await next()}
+  b.disabled=false;if(r.error){if(r.kind==="signin"&&how!=="in")form("in",r.error);else $("accE").textContent=r.error}};
+$("accSwap").onclick=()=>form({up:"in",in:"up",code:"up",forgot:"in",reset:"forgot"}[how]);
+$("accAlt").onclick=async()=>{if(how==="in")return form("forgot");const r=await acc({action:how==="reset"?"forgot":"resend",mail:sentTo});$("accE").textContent=r.error||"A new code is on its way."};
+$("eye").onclick=()=>{const p=$("pass"),on=p.type==="password";p.type=on?"text":"password";$("eye").textContent=on?"Hide":"Show";$("eye").setAttribute("aria-pressed",on)};
+$("code").oninput=()=>{if($("code").value.replace(/\s/g,"").length===6&&how==="code")$("accF").requestSubmit()};
+$("accLater").onclick=async()=>{if(!back)await acc({action:"later"});next()};
+
+/* Any API key (Gemini, Groq, OpenRouter, OpenAI) */
+$("studio").onclick=async()=>{const r=await api("/api/welcome",{action:"studio"}).catch(()=>GONE);$("keyE").textContent=r.error||"";if(!r.error)$("studio").textContent="Open Gemini Studio again"};
+$("groqbtn").onclick=async()=>{const r=await api("/api/welcome",{action:"groq"}).catch(()=>GONE);$("keyE").textContent=r.error||"";if(!r.error)$("groqbtn").textContent="Open Groq Console again"};
+let trying=false;const skipped={};
+async function useKey(){const k=$("gkey").value.trim();if(!k||trying)return;trying=true;$("keyE").style.color="var(--muted)";$("keyE").textContent="Checking your API key…";
+  const r=await api("/api/settings",{api_key:k}).catch(()=>GONE);trying=false;$("keyE").style.color="";$("keyE").textContent=r.error||"";if(!r.error){$("gkey").value="";skipped.key=true;next()}}
+$("gkey").oninput=()=>{if($("gkey").value.trim().length>=30)useKey()};
+$("gkey").onkeydown=e=>{if(e.key==="Enter")useKey()};
+$("paste").onclick=async()=>{let t="";try{t=(await navigator.clipboard.readText()).trim()}catch(e){$("gkey").focus();$("keyE").textContent="Click the box and press "+(mac?"Cmd":"Ctrl")+"+V.";return}
+  if(!/^[\x21-\x7e]{15,300}$/.test(t)){$("keyE").textContent="That isn't a key. Press the copy button next to your key first.";return}$("gkey").value=t;useKey()};
+$("keyLater").onclick=()=>{skipped.key=true;next()};
+
+/* may it see? (asked once, and nothing is looked at before a yes) */
+async function eyes(on){$("eyesYes").disabled=$("eyesNo").disabled=true;const r=await api("/api/welcome",{action:"eyes",on}).catch(()=>GONE);$("eyesYes").disabled=$("eyesNo").disabled=false;
+  $("eyesE").textContent=r.error||"";if(!r.error)next()}
+$("eyesYes").onclick=()=>eyes(true);$("eyesNo").onclick=()=>eyes(false);
+
+/* an offline brain: only ones that suit this computer, and nothing is downloaded before a yes */
+let pick="";
+async function brainStep(){show("brain");const r=await api("/api/brain",{action:"options"}).catch(()=>GONE),list=$("brList");list.replaceChildren();
+  if(r.error||!(r.options||[]).length){skipped.brain=true;return next()}
+  $("brN").textContent="This computer: "+r.computer+". "+Math.round(r.free)+" GB free.";
+  r.options.forEach((m,i)=>{const l=document.createElement("label");l.className="pickone";const x=document.createElement("input");x.type="radio";x.name="brain";x.value=m.id;x.checked=i===0;x.onchange=()=>{pick=m.id};
+    const d=document.createElement("div"),t=document.createElement("b"),s=document.createElement("span"),w=document.createElement("small");t.textContent=m.name;s.className="tag"+(i?"":" best");s.textContent=m.badge;w.textContent=m.why+" "+(m.here?"Already on this computer.":m.gb+" GB.");
+    t.append(s);d.append(t,w);l.append(x,d);list.append(l)});
+  pick=r.options[0].id;$("brGo").disabled=false}
+$("brGo").onclick=async()=>{$("brGo").disabled=true;const r=await api("/api/brain",{action:"get",model:pick}).catch(()=>GONE);$("brGo").disabled=false;$("brE").textContent=r.error||"";if(!r.error){skipped.brain=true;next()}};
+$("brLater").onclick=()=>{skipped.brain=true;next()};
+
+/* the first steps, in order: only the ones still to do */
+const back=qs.get("show")==="account";  // opened from Pluto Control, only to sign in
+async function next(){if(back&&CFG.mode==="welcome")return $("finish").onclick();const w=await api("/api/welcome").catch(()=>GONE);if(w.error){$("errT").textContent="Pluto isn't answering";$("errN").hidden=$("showlog").hidden=true;$("errP").textContent="It may still be starting. Wait a moment, then try again.";return show("error")}
+  if(!w.account.signed_in&&!w.account.later)return show("account");
+  if(!w.key&&!skipped.key)return show("key");
+  if(w.key&&w.eyes_ask)return show("eyes");
+  if(w.brain&&w.brain.ask&&!w.brain.pull&&!skipped.brain)return brainStep();
+  $("share").checked=w.usage===true;if(w.name)$("readyT").textContent="You're all set, "+w.name;if(w.mic_note)$("readyP").textContent=w.mic_note;show("ready");api("/api/welcome",{action:"done"}).catch(()=>{});
+  const t=setInterval(async()=>{const n=await api("/api/welcome").catch(()=>null);if(!n||n.error||shown!=="ready")return clearInterval(t);
+    if(n.wakes>w.wakes){clearInterval(t);$("readyT").textContent="It heard you!";$("readyP").textContent="That's all there is to it. Go on, ask it something."}},1500)}
+$("finish").onclick=()=>{location.href="/?t="+encodeURIComponent(CFG.token)};
+$("share").onchange=async()=>{const on=$("share").checked,r=await api("/api/usage",{on}).catch(()=>GONE);if(r.error)$("share").checked=!on;else if(!$("sharePre").hidden)sharePre(r)};
+const sharePre=r=>{$("sharePre").textContent=JSON.stringify(r.sent,null,2)};
+$("shareWhat").onclick=async e=>{e.preventDefault();const p=$("sharePre");p.hidden=!p.hidden;if(!p.hidden)sharePre(await api("/api/usage").catch(()=>({sent:{}})))};
+
+/* how it starts */
+window.plutoProgress=progress;form("up");
+if(CFG.mode==="demo")show(qs.get("show")||"hello");  // (pictures for the website and the tests: nothing behind the buttons)
+else if(CFG.mode==="welcome"){if(back)show("account");else next()}
+else if(CFG.mode==="setup"){show("hello");(async function poll(){const s=await api("/state").catch(()=>null);if(s&&s.phase)progress(s.phase==="hello"?{info:s.info}:s);if(!went)setTimeout(poll,600)})()}
+else{progress(CFG.start||{phase:"wake"});$("retry").hidden=$("showlog").hidden=true;
+  (function poll(){if(went)return;const s=document.createElement("script");s.src="progress.js?n="+Date.now();s.onload=s.onerror=()=>{s.remove();setTimeout(poll,700)};document.head.appendChild(s)})()}
+</script>
+</body>
+</html>

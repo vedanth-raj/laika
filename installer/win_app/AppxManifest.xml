@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What the Microsoft Store reads about Pluto. The three __PLACEHOLDERS__ come from your own Partner Center account
+  (Product > Product identity) and are filled in by build_msix.ps1; they are printed inside every Store app and are
+  not secret. Pluto is an ordinary Windows program inside the package, which is why it asks for runFullTrust.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 desktop rescap">
+
+  <Identity Name="__IDENTITY_NAME__" Publisher="__PUBLISHER__" Version="__VERSION__" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>__APP_DISPLAY_NAME__</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY__</PublisherDisplayName>
+    <Logo>images\StoreLogo.png</Logo>
+    <Description>A free voice assistant that works in your own apps.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 version 2004 and newer: what Pluto's speech and voice need anyway. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <PackageDependency Name="Microsoft.VCLibs.140.00.UWPDesktop" MinVersion="14.0.30704.0" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Capabilities>
+    <!-- Pluto clicks and types in your other apps and runs its own Python, so it is a full desktop program. -->
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="microphone" />
+    <DeviceCapability Name="webcam" />
+  </Capabilities>
+
+  <Applications>
+    <!-- The assistant itself: no window of its own, it listens and shows its glow. -->
+    <Application Id="Pluto" Executable="Pluto.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Pluto"
+        Description="Say &quot;Hey Pluto&quot; and it works in your own apps."
+        BackgroundColor="transparent"
+        Square150x150Logo="images\Square150x150Logo.png"
+        Square44x44Logo="images\Square44x44Logo.png">
+        <uap:DefaultTile Square71x71Logo="images\SmallTile.png" Square310x310Logo="images\LargeTile.png" Wide310x150Logo="images\WideTile.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+      <Extensions>
+        <!-- "Start Pluto when the computer starts": Windows' own switch, in Settings > Apps > Startup. -->
+        <uap5:Extension Category="windows.startupTask" Executable="Pluto.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="PlutoStartup" Enabled="false" DisplayName="Pluto" />
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+
+    <!-- The panel you type in, change settings in, and watch tasks in. -->
+    <Application Id="PlutoControl" Executable="PlutoControl.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Pluto Control"
+        Description="Type to Pluto, watch what it is doing, and change its settings."
+        BackgroundColor="transparent"
+        Square150x150Logo="images\Square150x150Logo.png"
+        Square44x44Logo="images\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+</Package>

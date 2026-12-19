@@ -1,0 +1,1868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Laika remembers client conversations, extracts objections and commitments, and stops repeat deal mistakes before you send a follow-up or join a call.">
+<title>Laika: AI Deal and Meeting Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%231f4ec8'/%3E%3Cpath d='M9 9v14h11M17 9l6 6' stroke='%23f5f7fc' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem("laikaTheme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>/* Hallmark · v2.0.0 | theme: cobalt | scope: app | unslop: laika-product | astryx: root-css-vars */
+/* critique: renamed to Laika, added Pre-Send AI Failure Guard with Auto-fix, raw transcript AI extractor, Call Readiness indicator, and explicit AI engine status */
+/* waive: app-screen density displays live meeting briefs, failure guard audits, and editable emails */
+
+:root {
+  --bg: #f6f8fb;
+  --sidebar: #eef1f6;
+  --surface: #fcfdff;
+  --surface-2: #f1f4f9;
+  --ink: #161c28;
+  --ink-2: #3c4658;
+  --muted: #5f6b80;
+  --line: #dfe4ee;
+  --line-2: #c9d2e0;
+  --accent: #1f4ec8;
+  --accent-hover: #183ea1;
+  --accent-soft: #eaf0ff;
+  --accent-ink: #f5f7fc;
+  --ok: #137a4f;
+  --ok-soft: #e8f5ef;
+  --warn: #9a5a08;
+  --warn-soft: #fdf3e3;
+  --danger: #b42c2c;
+  --danger-soft: #fcecec;
+  --graphite: #151b26;
+  --graphite-2: #1f2736;
+  --graphite-line: #2d374a;
+  --graphite-ink: #e8edf5;
+  --graphite-muted: #96a3ba;
+  --trace-retain: #5ce0a8;
+  --trace-reflect: #f6be68;
+  --trace-recall: #8ab4ff;
+  --trace-alert: #ff9c9c;
+  --nav-shadow: rgba(0, 0, 0, 0.06);
+  --scrim: rgba(16, 22, 34, 0.44);
+  --shadow: 0 1px 2px rgba(22, 28, 40, 0.04), 0 8px 24px -12px rgba(22, 28, 40, 0.12);
+  --shadow-modal: 0 20px 48px rgba(10, 14, 24, 0.24);
+  --font-display: "Familjen Grotesk", "Segoe UI Variable Display", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --dur: 150ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f131a;
+  --sidebar: #131822;
+  --surface: #171d28;
+  --surface-2: #1d2432;
+  --ink: #eef1f7;
+  --ink-2: #c6cfde;
+  --muted: #8f9db4;
+  --line: #252e3f;
+  --line-2: #344056;
+  --accent: #315fe0;
+  --accent-hover: #264ec2;
+  --accent-soft: #1a2645;
+  --accent-ink: #f5f7fc;
+  --ok: #3fd092;
+  --ok-soft: #122920;
+  --warn: #f0ab48;
+  --warn-soft: #2a2011;
+  --danger: #f27474;
+  --danger-soft: #2c1616;
+  --graphite: #0b0e14;
+  --graphite-2: #141a24;
+  --graphite-line: #242d3e;
+  --graphite-ink: #eef1f7;
+  --graphite-muted: #8f9cb3;
+  --trace-retain: #5ce0a8;
+  --trace-reflect: #f6be68;
+  --trace-recall: #8ab4ff;
+  --trace-alert: #ff9c9c;
+  --nav-shadow: rgba(0, 0, 0, 0.25);
+  --scrim: rgba(4, 7, 12, 0.72);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow-x: clip; scrollbar-color: var(--line-2) var(--bg); }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  caret-color: var(--accent);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection { background-color: var(--accent-soft); color: var(--ink); }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+  text-wrap: balance;
+}
+p { margin: 0; text-wrap: pretty; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; padding: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100vh;
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+}
+
+.sidebar {
+  background-color: var(--sidebar);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+@media (max-width: 860px) {
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+.ask-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  transition-property: border-color, color;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+}
+.ask-trigger:hover { border-color: var(--line-2); color: var(--ink); }
+.ask-trigger kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.nav-section { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; overflow-y: auto; }
+.nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mini-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition-property: background-color, color;
+  transition-duration: var(--dur);
+}
+.mini-btn:hover { background-color: var(--line); color: var(--ink); }
+.acct-list { display: flex; flex-direction: column; gap: 2px; }
+.acct-nav {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  transition-property: background-color, color;
+  transition-duration: var(--dur);
+}
+.acct-nav:hover { background-color: var(--surface-2); }
+.acct-nav[aria-current="true"] {
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px var(--nav-shadow);
+}
+.acct-nav-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.acct-nav-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acct-nav[aria-current="true"] .acct-nav-name { font-weight: 600; }
+.acct-flag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background-color: var(--warn-soft);
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.acct-nav-sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sidebar-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.engine-card {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.engine-row { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-weight: 500; }
+.mem-indicator { width: 7px; height: 7px; border-radius: 50%; background-color: var(--muted); flex: none; }
+.mem-indicator.cloud { background-color: var(--ok); }
+.mem-indicator.local { background-color: var(--accent); }
+.engine-sub { font-size: 11px; color: var(--muted); }
+.foot-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition-property: background-color, color;
+  transition-duration: var(--dur);
+}
+.foot-btn:hover { background-color: var(--line); color: var(--ink); }
+.foot-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.65; fill: none; flex: none; }
+
+/* Main Content */
+.main {
+  padding: 28px 36px 48px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+@media (max-width: 860px) { .main { padding: 20px 16px 40px; } }
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.page-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.page-title h1 { font-size: 28px; line-height: 1.15; }
+.readiness-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink-2);
+}
+.readiness-pill.attention { background-color: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.readiness-pill.ready { background-color: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.page-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.page-meta span { font-variant-numeric: tabular-nums; }
+.page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background-color: var(--surface-2); border-color: var(--muted); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.primary { background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.good { color: var(--ok); border-color: var(--ok); background-color: var(--ok-soft); }
+.btn.bad { color: var(--danger); border-color: var(--danger); background-color: var(--danger-soft); }
+.btn.ghost { border-color: transparent; background-color: transparent; color: var(--muted); }
+.btn.ghost:hover:not(:disabled) { background-color: var(--surface-2); color: var(--ink); border-color: transparent; }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.7; fill: none; flex: none; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin: 20px 0 24px;
+}
+.tab {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition-property: color, border-color;
+  transition-duration: var(--dur);
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+.card {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 20px 24px;
+}
+.card + .card { margin-top: 20px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.card-head h2 { font-size: 16.5px; }
+.card-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.toggle-label input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+
+/* AI Reflection Callout */
+.reflect-box {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.reflect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+:root[data-theme="dark"] .reflect-head { color: var(--trace-recall); }
+
+.signal-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.signal {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.signal strong { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.signal.danger { border-color: var(--danger); background-color: var(--danger-soft); }
+.signal.danger strong { color: var(--danger); }
+.signal.warn { border-color: var(--warn); background-color: var(--warn-soft); }
+.signal.warn strong { color: var(--warn); }
+.signal.ok { border-color: var(--ok); background-color: var(--ok-soft); }
+.signal.ok strong { color: var(--ok); }
+.context-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 8px; }
+
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 780px) { .compare-grid { grid-template-columns: minmax(0, 1fr); } }
+.compare-pane { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-md); background-color: var(--surface-2); }
+.compare-pane.mem { background-color: var(--surface); border-color: var(--accent); }
+.compare-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+.compare-pane.mem .compare-title { color: var(--accent); }
+
+/* Pre-Send AI Failure Guard Panel */
+.guard-panel {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.guard-panel.pass { border-color: var(--ok); background-color: var(--ok-soft); color: var(--ink); }
+.guard-panel.warn { border-color: var(--warn); background-color: var(--warn-soft); color: var(--ink); }
+.guard-panel.blocked { border-color: var(--danger); background-color: var(--danger-soft); color: var(--ink); }
+.guard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.guard-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.guard-panel.pass .guard-title { color: var(--ok); }
+.guard-panel.warn .guard-title { color: var(--warn); }
+.guard-panel.blocked .guard-title { color: var(--danger); }
+.guard-risk {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.guard-risk strong { display: block; font-size: 12.5px; color: var(--ink); }
+.guard-risk p { color: var(--ink-2); margin-top: 2px; }
+.guard-cited { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: var(--bg);
+  color: var(--ink);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  transition-property: border-color, background-color;
+  transition-duration: var(--dur);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.9; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  background-color: var(--surface);
+  outline: none;
+}
+textarea { resize: vertical; min-height: 140px; }
+.why-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.why-chip {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background-color: var(--accent-soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+.composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Notes & Transcript Extractor */
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: var(--surface-2);
+  padding: 2px;
+  gap: 2px;
+}
+.mode-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mode-btn.active { background-color: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--nav-shadow); }
+.extract-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.note-row { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.note-row:last-child { border-bottom: 0; }
+.note-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.note-tag { font-weight: 600; padding: 2px 8px; border-radius: 4px; background-color: var(--surface-2); color: var(--ink-2); }
+.note-tag.failed { background-color: var(--danger-soft); color: var(--danger); }
+.note-tag.worked { background-color: var(--ok-soft); color: var(--ok); }
+.note-tag.open { background-color: var(--warn-soft); color: var(--warn); }
+.note-text { font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.note-del { margin-left: auto; font-size: 12px; color: var(--muted); padding: 2px 6px; border-radius: 4px; }
+.note-del:hover { color: var(--danger); background-color: var(--danger-soft); }
+
+.ask-bar { display: flex; gap: 8px; }
+.starter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.answer-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.sources { margin-top: 12px; font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.source-item { padding: 8px 10px; border-radius: var(--r-sm); background-color: var(--surface); border: 1px solid var(--line); }
+.ai-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 680px) { .ai-grid { grid-template-columns: minmax(0, 1fr); } }
+.ai-tile {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ai-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.ai-state { font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 99px; background-color: var(--accent-soft); color: var(--ink); }
+.ai-state.live { background-color: var(--ok-soft); color: var(--ok); }
+.ai-tile p { font-size: 12.5px; color: var(--muted); }
+.recovery-result { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.step-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink); }
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background-color: var(--scrim);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-modal);
+}
+.modal h3 { font-size: 18px; }
+.modal-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.stack { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+.modal-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.drawer-bg {
+  position: fixed;
+  inset: 0;
+  background-color: var(--scrim);
+  display: none;
+  justify-content: flex-end;
+  z-index: 60;
+}
+.drawer-bg.show { display: flex; }
+.drawer {
+  width: min(460px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.drawer-sec { padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.drawer-sec h4 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.trace-console {
+  background-color: var(--graphite);
+  color: var(--graphite-ink);
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  max-height: 240px;
+  overflow-y: auto;
+  color-scheme: dark;
+  scrollbar-color: var(--graphite-line) var(--graphite);
+  scrollbar-width: thin;
+}
+.trace-item { padding: 8px 0; border-bottom: 1px solid var(--graphite-line); font-size: 11.5px; }
+.trace-item:last-child { border-bottom: 0; }
+.trace-op { font-family: var(--font-mono); font-weight: 500; color: var(--trace-recall); }
+.trace-op.retain { color: var(--trace-retain); }
+.trace-op.reflect { color: var(--trace-reflect); }
+.trace-op.recall { color: var(--trace-recall); }
+.trace-alert { color: var(--trace-alert); font-family: var(--font-mono); font-size: 10.5px; margin-top: 2px; }
+.empty { font-size: 13px; color: var(--muted); padding: 12px 0; }
+.pane { display: none; }
+.pane.active { display: block; animation: fadeIn 160ms var(--ease); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.toast {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  background-color: var(--graphite);
+  color: var(--graphite-ink);
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition-property: opacity, transform;
+  transition-duration: var(--dur);
+  z-index: 90;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pane, .btn, .toast { animation: none !important; transition: none !important; }
+}</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Accounts navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6v12h10"/>
+          <path d="M13 6l5 5"/>
+          <circle cx="18" cy="18" r="2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Laika</div>
+        <div class="brand-sub">AI Deal & Meeting Memory</div>
+      </div>
+    </div>
+
+    <button class="ask-trigger" id="globalAskBtn" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span>Ask across accounts</span>
+      <kbd>Ctrl K</kbd>
+    </button>
+
+    <div class="nav-section">
+      <div class="nav-header">
+        <span>Accounts</span>
+        <button class="mini-btn" id="newAcctBtn" type="button">+ New</button>
+      </div>
+      <div class="acct-list" id="acctList"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="engine-card">
+        <div class="engine-row">
+          <span class="mem-indicator local" id="memDot"></span>
+          <span id="memStatusText">Local memory</span>
+        </div>
+        <div class="engine-sub" id="llmStatusText">Offline rule engine (connect LLM in Settings)</div>
+      </div>
+      <button class="foot-btn" id="settingsBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings and AI keys</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div class="page-title">
+        <div class="page-title-row">
+          <h1 id="acctTitle">Select an account</h1>
+          <span class="readiness-pill" id="readinessPill">Checking</span>
+        </div>
+        <div class="page-meta" id="acctMeta"></div>
+      </div>
+      <div class="page-actions">
+        <button class="btn ghost sm" id="deleteAcctBtn" type="button">Delete</button>
+        <button class="btn sm" id="exportBriefBtn" type="button">Export brief</button>
+        <button class="btn" id="logMeetingBtn" type="button">Log meeting</button>
+        <button class="btn primary" id="refreshBriefBtn" type="button">Refresh brief</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Account views">
+      <button class="tab" role="tab" id="tab-overview" aria-selected="true" aria-controls="pane-overview" data-tab="overview" type="button">Overview</button>
+      <button class="tab" role="tab" id="tab-notes" aria-selected="false" aria-controls="pane-notes" data-tab="notes" type="button">Notes and transcripts</button>
+      <button class="tab" role="tab" id="tab-recovery" aria-selected="false" aria-controls="pane-recovery" data-tab="recovery" type="button">Failure guard and recovery</button>
+      <button class="tab" role="tab" id="tab-ask" aria-selected="false" aria-controls="pane-ask" data-tab="ask" type="button">Ask Laika</button>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <section class="pane active" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Call brief and failure prevention</h2>
+            <p id="briefSubtitle">Synthesized from dual-bank memory before you join the call</p>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="compareToggle">
+            <span>Compare without memory</span>
+          </label>
+        </div>
+        <div id="briefBody" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Follow-up email and Pre-Send Failure Guard</h2>
+            <p>Laika checks your outgoing email against past failures before you hit send.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn sm ghost" id="testRiskyBtn" type="button">Test risky draft</button>
+            <button class="btn sm" id="regenEmailBtn" type="button">Regenerate safe draft</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px">
+          <label for="emailSubject">Subject</label>
+          <input type="text" id="emailSubject">
+        </div>
+        <div class="field">
+          <label for="emailBody">Message</label>
+          <textarea id="emailBody"></textarea>
+        </div>
+
+        <!-- LIVE FAILURE GUARD OUTPUT -->
+        <div id="guardPanel" class="guard-panel pass" aria-live="polite"></div>
+
+        <div class="why-list" id="emailWhy"></div>
+
+        <div class="composer-foot">
+          <div class="btn-group">
+            <button class="btn primary sm" id="copyEmailBtn" type="button">Copy email</button>
+            <button class="btn sm" id="openMailBtn" type="button">Open in Mail</button>
+            <button class="btn sm" id="recheckGuardBtn" type="button">Run Failure Guard</button>
+          </div>
+          <div class="btn-group">
+            <span style="font-size:12px;color:var(--muted)">Record outcome:</span>
+            <button class="btn sm good" id="markWorkedBtn" type="button">Worked</button>
+            <button class="btn sm bad" id="markFailedBtn" type="button">Stalled</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES & TRANSCRIPTS TAB -->
+    <section class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Capture call note or raw transcript</h2>
+            <p>Laika extracts objections, promises, and lessons automatically while scrubbing private secrets.</p>
+          </div>
+          <div class="btn-group">
+            <div class="mode-switch" role="group" aria-label="Entry mode">
+              <button class="mode-btn active" id="modeTranscriptBtn" type="button">Raw transcript (AI extract)</button>
+              <button class="mode-btn" id="modeStructuredBtn" type="button">Structured note</button>
+            </div>
+            <button class="btn sm" id="dictateBtn" type="button">Dictate</button>
+            <button class="btn sm" id="importFileBtn" type="button">Import file</button>
+            <input type="file" id="transcriptFileInput" accept=".txt,.md,.vtt,.srt,.json,.eml" style="display:none">
+          </div>
+        </div>
+
+        <div class="row2" style="margin-bottom:12px">
+          <div class="field">
+            <label for="inlineChannel">Channel</label>
+            <select id="inlineChannel">
+              <option value="call">Call</option>
+              <option value="email">Email</option>
+              <option value="slack">Slack</option>
+            </select>
+          </div>
+          <div class="field" id="inlineOutcomeWrap" style="display:none">
+            <label for="inlineOutcome">Outcome</label>
+            <select id="inlineOutcome">
+              <option value="">Note only</option>
+              <option value="worked">Worked well</option>
+              <option value="failed">Did not work</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inlineNote" id="inlineNoteLabel">Paste messy call transcript or email thread</label>
+          <textarea id="inlineNote" style="min-height:110px" placeholder="Example: Rajesh worried about annual billing before security review. We promised the SOC2 summary by Friday. Sending the big PDF last time stalled the deal."></textarea>
+        </div>
+
+        <div class="field" id="inlineLessonWrap" style="margin-top:10px;display:none">
+          <label for="inlineLesson">Lesson to remember next time (optional)</label>
+          <input type="text" id="inlineLesson" placeholder="Avoid sending annual pricing PDFs before the security review">
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn primary sm" id="saveInlineNoteBtn" type="button">Extract and save with AI</button>
+        </div>
+        <div id="extractResult"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Account history</h2>
+          <span id="notesCount" class="mono" style="font-size:12px;color:var(--muted)">0 notes</span>
+        </div>
+        <div id="notesList"></div>
+      </div>
+    </section>
+
+    <!-- FAILURE GUARD & SELF-CORRECTION TAB -->
+    <section class="pane" id="pane-recovery" role="tabpanel" aria-labelledby="tab-recovery">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Where AI runs in Laika</h2>
+            <p>Live status of all four AI and memory layers powering call prep, drafting, and recovery.</p>
+          </div>
+          <button class="btn sm" id="openAiSettingsBtn" type="button">Configure keys</button>
+        </div>
+        <div class="ai-grid" id="aiArchitectureGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>AI failure diagnosis and self-correction</h2>
+            <p>Log a failed outreach or desktop workflow step (or pick a scenario). Laika retains the failure into <code>laika-playbooks</code>, recalls constraints, and outputs a corrected plan.</p>
+          </div>
+        </div>
+
+        <div class="starter-row" style="margin-top:0;margin-bottom:14px">
+          <button class="btn sm ghost" data-rec-task="Send Q1 pricing proposal email to CFO" data-rec-fail="Sent 6-page annual pricing PDF before SOC2 compliance pack; CFO stalled for 11 days." type="button">Scenario: CFO pricing PDF stall</button>
+          <button class="btn sm ghost" data-rec-task="Send automated billing reminder via Chrome" data-rec-fail="Auto-filled generic labs-billing@ alias from browser history instead of Kavita Rao." type="button">Scenario: Wrong recipient alias</button>
+          <button class="btn sm ghost" data-rec-task="Send webhook SLA proposal to CTO" data-rec-fail="Proposed 2-year contract lock-in with marketing buzzwords; engineering team went silent." type="button">Scenario: 2-year lock-in stall</button>
+        </div>
+
+        <div class="stack" style="margin:0">
+          <div class="field">
+            <label for="recTaskInput">Workflow or action to run</label>
+            <input type="text" id="recTaskInput" placeholder="Send renewal follow-up and attach compliance overview">
+          </div>
+          <div class="field">
+            <label for="recFailInput">Failure or stall to learn from (optional, leave blank for pre-flight check)</label>
+            <textarea id="recFailInput" style="min-height:82px" placeholder="Describe what failed or broke so Laika remembers it in laika-playbooks before generating the corrected plan"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn primary sm" id="runRecoverBtn" type="button">Diagnose and generate safe plan</button>
+        </div>
+        <div id="recoveryOutput" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ASK LAIKA TAB -->
+    <section class="pane" id="pane-ask" role="tabpanel" aria-labelledby="tab-ask">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Ask Laika about this account</h2>
+            <p>Grounded strictly in retained calls, objections, and past failure lessons.</p>
+          </div>
+        </div>
+        <div class="ask-bar">
+          <input type="text" id="acctAskInput" placeholder="What should I avoid on the next call?">
+          <button class="btn primary" id="acctAskBtn" type="button">Ask</button>
+        </div>
+        <div class="starter-row">
+          <button class="btn sm ghost" data-q="What did we promise last time?" type="button">Open promises</button>
+          <button class="btn sm ghost" data-q="What tactics failed before?" type="button">Failed tactics</button>
+          <button class="btn sm ghost" data-q="How does the buyer prefer to communicate?" type="button">Buyer preferences</button>
+        </div>
+        <div id="acctAskOut" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- LOG MEETING MODAL -->
+<div class="modal-bg" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+  <div class="modal">
+    <h3 id="logModalTitle">Log meeting or transcript</h3>
+    <p class="modal-sub">Laika updates your call brief and Failure Guard automatically.</p>
+    <div class="stack">
+      <div class="row2">
+        <div class="field"><label for="mContact">Contact</label><input type="text" id="mContact"></div>
+        <div class="field"><label for="mChannel">Channel</label>
+          <select id="mChannel"><option value="call">Call</option><option value="email">Email</option><option value="slack">Slack</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="mSummary">Call notes or transcript</label><textarea id="mSummary" style="min-height:110px" placeholder="Key points, objections, commitments, what worked or failed"></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="mOutcome">Outcome</label>
+          <select id="mOutcome"><option value="">Auto-detect or note only</option><option value="worked">Worked well</option><option value="failed">Did not work</option></select>
+        </div>
+        <div class="field"><label for="mLesson">Explicit lesson (optional)</label><input type="text" id="mLesson" placeholder="What to repeat or avoid"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn sm ghost" id="logDictateBtn" type="button">Dictate</button>
+      <div class="btn-group">
+        <button class="btn sm" data-close="logModal" type="button">Cancel</button>
+        <button class="btn sm primary" id="saveLogModalBtn" type="button">Save to memory</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW ACCOUNT MODAL -->
+<div class="modal-bg" id="newAcctModal" role="dialog" aria-modal="true" aria-labelledby="newAcctTitle">
+  <div class="modal">
+    <h3 id="newAcctTitle">New account</h3>
+    <p class="modal-sub">Start tracking meetings, commitments, and failure lessons for a real deal.</p>
+    <div class="stack">
+      <div class="field"><label for="naName">Company name</label><input type="text" id="naName" placeholder="Northstar Freight"></div>
+      <div class="row2">
+        <div class="field"><label for="naContact">Primary contact</label><input type="text" id="naContact" placeholder="Meera Kapoor (VP Ops)"></div>
+        <div class="field"><label for="naValue">Deal value</label><input type="text" id="naValue" placeholder="$60,000 ARR"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="naIndustry">Industry</label><input type="text" id="naIndustry" placeholder="Logistics"></div>
+        <div class="field"><label for="naTopic">Next meeting topic</label><input type="text" id="naTopic" placeholder="Q1 Pilot Kickoff"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span></span>
+      <div class="btn-group">
+        <button class="btn sm" data-close="newAcctModal" type="button">Cancel</button>
+        <button class="btn sm primary" id="createAcctBtn" type="button">Create account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBAL ASK MODAL -->
+<div class="modal-bg" id="globalAskModal" role="dialog" aria-modal="true" aria-labelledby="globalAskTitle">
+  <div class="modal">
+    <h3 id="globalAskTitle">Ask Laika across all accounts</h3>
+    <p class="modal-sub">Search every call, commitment, and failure lesson across your workspace.</p>
+    <div class="stack">
+      <div class="ask-bar">
+        <input type="text" id="globalAskInput" placeholder="Which deals are blocked on pricing or security?">
+        <button class="btn primary sm" id="globalAskRunBtn" type="button">Ask</button>
+      </div>
+      <div id="globalAskOut"></div>
+    </div>
+    <div class="modal-foot">
+      <span></span>
+      <button class="btn sm" data-close="globalAskModal" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS & AI KEYS DRAWER -->
+<div class="drawer-bg" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h3 id="settingsTitle">Settings and AI engines</h3>
+      <button class="btn sm ghost" data-close="settingsDrawer" type="button">Close</button>
+    </div>
+
+    <div class="drawer-sec">
+      <h4>Where AI runs in Laika</h4>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.5">
+        1. <strong>Hindsight Memory</strong> (<code class="mono">laika-clients</code> + <code class="mono">laika-playbooks</code>): extracts facts, traverses entity graphs, and synthesizes failure warnings.<br>
+        2. <strong>LLM Copilot</strong> (Gemini 2.5 Flash or Groq): powers Pre-Send Failure Guard, transcript extraction, briefs, and Q&amp;A.<br>
+        3. <strong>Desktop Guard</strong> (<code class="mono">agent.py</code>): automatically logs failed UI/browser steps so Pluto/Laika avoids repeating dead ends.
+      </p>
+    </div>
+
+    <div class="drawer-sec">
+      <h4>Appearance</h4>
+      <div class="btn-group">
+        <button class="btn sm" id="lightThemeBtn" type="button">Light</button>
+        <button class="btn sm" id="darkThemeBtn" type="button">Dark</button>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h4>Connect Hindsight Cloud and LLM keys</h4>
+      <p style="font-size:12.5px;color:var(--muted)">Encrypted locally with Windows DPAPI (<code class="mono">vault.py</code>). Without keys, Laika uses its deterministic offline engine.</p>
+      <div class="field"><label for="kHs">Hindsight API key</label><input type="password" id="kHs" placeholder="Optional — promo MEMHACK1218"></div>
+      <div class="field"><label for="kHsUrl">Hindsight URL</label><input type="text" id="kHsUrl" value="https://api.hindsight.vectorize.io"></div>
+      <div class="row2">
+        <div class="field"><label for="kGemini">Gemini key</label><input type="password" id="kGemini" placeholder="Optional"></div>
+        <div class="field"><label for="kGroq">Groq key</label><input type="password" id="kGroq" placeholder="Optional"></div>
+      </div>
+      <div class="field">
+        <label for="kOllama">Local Ollama model (optional, zero cloud)</label>
+        <select id="kOllama"><option value="">Disabled (instant local rules or cloud LLM)</option></select>
+      </div>
+      <div class="btn-group">
+        <button class="btn primary sm" id="saveKeysBtn" type="button">Save keys</button>
+        <button class="btn sm" id="syncBtn" type="button">Sync to cloud</button>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h4>Under the hood: Hindsight trace</h4>
+        <button class="mini-btn" id="refreshTraceBtn" type="button">Refresh</button>
+      </div>
+      <div class="trace-console" id="traceList">
+        <div style="font-size:12px;color:var(--graphite-muted);padding:8px 0">No operations yet.</div>
+      </div>
+    </div>
+
+    <div class="drawer-sec">
+      <h4>Workspace data</h4>
+      <div class="btn-group">
+        <button class="btn sm" id="resetDemoBtn" type="button">Restore sample accounts</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+let STATE = { accounts: [], selectedId: "", hindsight: {}, llm: {}, lastBrief: null, lastFollowup: null, entryMode: "transcript" };
+let toastTimer, guardTimer;
+
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function api(path, opts = {}){
+  const cfg = { method: opts.method || (opts.body ? "POST" : "GET") };
+  if(opts.body){
+    cfg.headers = { "Content-Type": "application/json" };
+    cfg.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(path, cfg);
+  if(!res.ok) throw new Error((await res.text()).slice(0, 180));
+  return res.json();
+}
+
+function setTheme(next){
+  document.documentElement.dataset.theme = next;
+  try{ localStorage.setItem("laikaTheme", next); }catch(e){}
+}
+$("#lightThemeBtn").onclick = () => setTheme("light");
+$("#darkThemeBtn").onclick = () => setTheme("dark");
+
+let lastFocus = null;
+function openOverlay(id, focusSel){
+  lastFocus = document.activeElement;
+  $("#" + id).classList.add("show");
+  if(focusSel) setTimeout(() => $(focusSel)?.focus(), 20);
+}
+function closeOverlay(id){
+  const el = $("#" + id);
+  if(!el || !el.classList.contains("show")) return;
+  el.classList.remove("show");
+  if(lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+}
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeOverlay(b.dataset.close));
+document.querySelectorAll(".modal-bg, .drawer-bg").forEach(bg => {
+  bg.addEventListener("click", e => { if(e.target === bg) closeOverlay(bg.id); });
+});
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"){
+    e.preventDefault();
+    openOverlay("globalAskModal", "#globalAskInput");
+    return;
+  }
+  if(e.key === "Escape"){
+    ["logModal", "newAcctModal", "globalAskModal", "settingsDrawer"].forEach(closeOverlay);
+  }
+});
+
+const tabs = Array.from(document.querySelectorAll(".tab"));
+function activateTab(name){
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"));
+  document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+  $("#pane-" + name).classList.add("active");
+  if(name === "notes") loadNotes();
+}
+tabs.forEach((t, idx) => {
+  t.onclick = () => activateTab(t.dataset.tab);
+  t.addEventListener("keydown", e => {
+    if(e.key === "ArrowRight"){ const n = tabs[(idx + 1) % tabs.length]; n.focus(); activateTab(n.dataset.tab); }
+    if(e.key === "ArrowLeft"){ const n = tabs[(idx - 1 + tabs.length) % tabs.length]; n.focus(); activateTab(n.dataset.tab); }
+  });
+});
+
+function currentAccount(){
+  return STATE.accounts.find(a => a.id === STATE.selectedId) || STATE.accounts[0] || null;
+}
+
+function renderStatus(){
+  const hs = STATE.hindsight || {};
+  const isCloud = hs.mode === "cloud";
+  const total = (hs.banks?.["laika-clients"] || 0) + (hs.banks?.["laika-playbooks"] || 0);
+  $("#memDot").className = "mem-indicator " + (isCloud ? "cloud" : "local");
+  $("#memStatusText").textContent = isCloud ? `Hindsight Cloud (${total} memories)` : `Local Hindsight store (${total})`;
+  const llm = STATE.llm || {};
+  $("#llmStatusText").textContent = llm.provider === "deterministic"
+    ? "Offline fallback (add AI key in Settings)"
+    : `Active LLM: ${llm.model || llm.provider}`;
+  $("#kHsUrl").value = hs.base_url || "https://api.hindsight.vectorize.io";
+
+  const sel = $("#kOllama");
+  if(sel){
+    const models = llm.available_ollama || [];
+    const current = llm.ollama_model || "";
+    sel.innerHTML = `<option value="">Disabled (instant local rules or cloud LLM)</option>` +
+      models.map(m => `<option value="${esc(m)}" ${m === current ? "selected" : ""}>${esc(m)}</option>`).join("");
+    if(current && !models.includes(current)){
+      sel.innerHTML += `<option value="${esc(current)}" selected>${esc(current)} (offline)</option>`;
+    }
+  }
+
+  const grid = $("#aiArchitectureGrid");
+  if(grid){
+    const llmActive = llm.provider !== "deterministic";
+    grid.innerHTML = `
+      <div class="ai-tile">
+        <div class="ai-tile-top"><span>1. Hindsight Dual-Bank Memory</span><span class="ai-state ${isCloud ? "live" : ""}">${isCloud ? "Cloud live" : "Local fallback"}</span></div>
+        <p>Separates <code>laika-clients</code> facts from <code>laika-playbooks</code> failure scar tissue using <code>retain</code>, <code>recall</code>, and <code>reflect</code>.</p>
+      </div>
+      <div class="ai-tile">
+        <div class="ai-tile-top"><span>2. Reasoning LLM Copilot</span><span class="ai-state ${llmActive ? "live" : ""}">${esc(llmActive ? llm.model : "Rule fallback")}</span></div>
+        <p>Synthesizes call briefs, extracts raw meeting transcripts, and rewrites risky emails using Gemini, Groq, or local Ollama.</p>
+      </div>
+      <div class="ai-tile">
+        <div class="ai-tile-top"><span>3. Pre-Send Failure Guard</span><span class="ai-state live">Active (0–100 score)</span></div>
+        <p>Audits every outgoing email draft against recalled buyer stalls, missing promises, and wrong routing aliases before sending.</p>
+      </div>
+      <div class="ai-tile">
+        <div class="ai-tile-top"><span>4. Desktop &amp; Workflow Guard</span><span class="ai-state live">Hooked in agent.py</span></div>
+        <p>Recalls past playbook lessons before browser/desktop actions and records failed attempts into <code>laika-playbooks</code> so steps are not repeated.</p>
+      </div>`;
+  }
+}
+
+function renderAccounts(){
+  const list = $("#acctList");
+  if(!STATE.accounts.length){
+    list.innerHTML = '<div class="empty" style="padding:8px">No accounts yet. Click + New to add one.</div>';
+    return;
+  }
+  list.innerHTML = STATE.accounts.map(a => `
+    <button class="acct-nav" type="button" data-id="${esc(a.id)}" aria-current="${a.id === STATE.selectedId ? "true" : "false"}">
+      <div class="acct-nav-top">
+        <span class="acct-nav-name">${esc(a.name)}</span>
+        ${a.open_count ? `<span class="acct-flag" title="Risks or open items">${a.open_count}</span>` : ""}
+      </div>
+      <span class="acct-nav-sub">${esc(a.primary_contact || a.industry)}</span>
+    </button>
+  `).join("");
+  list.querySelectorAll(".acct-nav").forEach(btn => {
+    btn.onclick = () => selectAccount(btn.dataset.id);
+  });
+}
+
+function renderBriefView(cmp){
+  const body = $("#briefBody");
+  const showCompare = $("#compareToggle").checked;
+  const hs = cmp.hindsight;
+  const st = cmp.stateless;
+  const memCount = (hs.memories_used?.["laika-clients"]?.length || 0) + (hs.memories_used?.["laika-playbooks"]?.length || 0);
+  const ready = hs.readiness || {};
+
+  const pill = $("#readinessPill");
+  if(ready.status === "attention"){
+    pill.className = "readiness-pill attention";
+    pill.textContent = `${ready.risk_count + ready.promise_count} item(s) to watch`;
+  } else if(ready.status === "ready"){
+    pill.className = "readiness-pill ready";
+    pill.textContent = "Ready for call";
+  } else {
+    pill.className = "readiness-pill";
+    pill.textContent = "New account";
+  }
+
+  $("#briefSubtitle").textContent = memCount
+    ? `Recalled ${memCount} notes across laika-clients & laika-playbooks (${hs.llm_provider})`
+    : "No past notes for this account yet — log a call or paste a transcript";
+
+  const b = hs.brief || {};
+  const signals = [];
+  if(memCount){
+    (b.avoid_list || []).forEach(x => { if(!/no failed approaches/i.test(x)) signals.push(`<div class="signal danger"><strong>Watch out (past failure)</strong>${esc(x)}</div>`); });
+    (b.open_commitments || []).forEach(x => { if(!/no overdue/i.test(x)) signals.push(`<div class="signal warn"><strong>Open promise</strong>${esc(x)}</div>`); });
+    (b.recommended_plays || []).forEach(x => { if(!/no prior/i.test(x)) signals.push(`<div class="signal ok"><strong>Winning playbook</strong>${esc(x)}</div>`); });
+  }
+
+  const reflectionBlock = memCount && hs.reflection
+    ? `<div class="reflect-box"><div class="reflect-head"><span>Hindsight reflection</span><span class="mono">${esc(hs.memory_mode)}</span></div><div>${esc(hs.reflection)}</div></div>`
+    : "";
+
+  const hsHtml = `
+    ${reflectionBlock}
+    ${signals.length ? `<div class="signal-grid">${signals.join("")}</div>` : `<div class="empty">Log your first call note or transcript to activate failure prevention and call prep.</div>`}
+    ${memCount && b.key_context?.length ? `<div class="section-label">Retained account context</div><ul class="context-list">${b.key_context.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+  `;
+
+  if(!showCompare){
+    body.innerHTML = hsHtml;
+    return;
+  }
+  const sb = st.brief || {};
+  body.innerHTML = `
+    <div class="compare-grid">
+      <div class="compare-pane">
+        <div class="compare-title"><span>Without memory (Stateless LLM)</span><span class="mono">0 notes</span></div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:10px">${esc(sb.summary)}</p>
+        <ul class="context-list">${(sb.key_context || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      </div>
+      <div class="compare-pane mem">
+        <div class="compare-title"><span>With Laika (Dual-Bank Hindsight)</span><span class="mono">${memCount} notes</span></div>
+        ${hsHtml}
+      </div>
+    </div>`;
+}
+
+function renderGuardResult(res){
+  const panel = $("#guardPanel");
+  const status = res.status || "pass";
+  panel.className = "guard-panel " + status;
+  if(status === "pass"){
+    panel.innerHTML = `
+      <div class="guard-head">
+        <div class="guard-title">Pre-Send Failure Guard: Clear to send</div>
+        <span class="mono" style="font-size:11.5px;color:var(--ok)">0 risks detected</span>
+      </div>`;
+    return;
+  }
+  const label = status === "blocked" ? "High risk detected — likely to stall deal" : "Warning — review before sending";
+  panel.innerHTML = `
+    <div class="guard-head">
+      <div class="guard-title">Pre-Send Failure Guard: ${label} <span class="mono" style="margin-left:6px">(${res.risk_score ?? 0}/100 risk)</span></div>
+      <button class="btn primary sm" id="autoFixBtn" type="button">Auto-fix with AI</button>
+    </div>
+    ${(res.risks || []).map(r => `
+      <div class="guard-risk">
+        <strong>${esc(r.title)}</strong>
+        <p>${esc(r.reason)}</p>
+        ${r.memory_cited ? `<div class="guard-cited">Cited memory: ${esc(r.memory_cited)}</div>` : ""}
+      </div>
+    `).join("")}`;
+
+  const fixBtn = $("#autoFixBtn");
+  if(fixBtn){
+    fixBtn.onclick = async () => {
+      const acct = currentAccount();
+      if(!acct) return;
+      fixBtn.disabled = true; fixBtn.textContent = "Fixing...";
+      try {
+        const fixed = await api("/api/followup/guard", {
+          body: { account: acct.id, subject: $("#emailSubject").value, body: $("#emailBody").value, auto_fix: true }
+        });
+        $("#emailSubject").value = fixed.fixed_subject;
+        $("#emailBody").value = fixed.fixed_body;
+        toast("Draft repaired against past failure lessons");
+        await runGuardCheck();
+      } finally {
+        fixBtn.disabled = false;
+      }
+    };
+  }
+}
+
+async function runGuardCheck(){
+  const acct = currentAccount();
+  if(!acct) return;
+  const res = await api("/api/followup/guard", {
+    body: { account: acct.id, subject: $("#emailSubject").value, body: $("#emailBody").value, auto_fix: false }
+  });
+  renderGuardResult(res);
+  return res;
+}
+
+function renderFollowup(cmp){
+  const d = (cmp.hindsight || cmp).draft || {};
+  $("#emailSubject").value = d.subject || "";
+  $("#emailBody").value = d.body || "";
+  const adapts = d.adaptations || [];
+  $("#emailWhy").innerHTML = adapts.map(a => `<span class="why-chip">${esc(a)}</span>`).join("");
+  runGuardCheck();
+}
+
+async function selectAccount(id){
+  STATE.selectedId = id;
+  renderAccounts();
+  const acct = currentAccount();
+  if(!acct){
+    $("#acctTitle").textContent = "No account selected";
+    $("#acctMeta").innerHTML = "";
+    $("#briefBody").innerHTML = '<div class="empty">Create an account from the left sidebar to get started.</div>';
+    return;
+  }
+  $("#acctTitle").textContent = acct.name;
+  $("#acctMeta").innerHTML = `
+    <span>${esc(acct.industry)}</span>
+    <span>${esc(acct.deal_value)}</span>
+    <span>${esc((acct.stakeholders && acct.stakeholders.length ? acct.stakeholders.join(", ") : acct.primary_contact))}</span>`;
+  $("#mContact").value = acct.primary_contact || "";
+  await loadAccountWorkspace(acct);
+}
+
+async function loadAccountWorkspace(acct){
+  const [briefCmp, fuCmp] = await Promise.all([
+    api("/api/brief/compare", { body: { account: acct.id, contact: acct.primary_contact, topic: acct.default_topic } }),
+    api("/api/followup/compare", { body: { account: acct.id, contact: acct.primary_contact, call_summary: acct.default_call_summary } }),
+  ]);
+  STATE.lastBrief = briefCmp;
+  STATE.lastFollowup = fuCmp;
+  renderBriefView(briefCmp);
+  renderFollowup(fuCmp);
+  if($("#pane-notes").classList.contains("active")) await loadNotes();
+}
+
+async function loadNotes(){
+  const acct = currentAccount();
+  if(!acct) return;
+  const data = await api(`/api/accounts/${encodeURIComponent(acct.id)}/notes`);
+  const items = data.items || [];
+  $("#notesCount").textContent = `${items.length} note${items.length === 1 ? "" : "s"}`;
+  if(!items.length){
+    $("#notesList").innerHTML = '<div class="empty">No notes logged for this account yet.</div>';
+    return;
+  }
+  $("#notesList").innerHTML = items.map(n => {
+    const tags = n.tags || [];
+    const badge = tags.includes("failed") ? '<span class="note-tag failed">Did not work</span>'
+      : tags.includes("worked") ? '<span class="note-tag worked">Worked</span>'
+      : (tags.includes("commitment") || tags.includes("open-item")) ? '<span class="note-tag open">Open promise</span>'
+      : `<span class="note-tag">${esc(n.metadata?.channel || "note")}</span>`;
+    return `
+      <div class="note-row">
+        <div class="note-head">
+          ${badge}
+          <span>${esc(n.metadata?.contact || "")}</span>
+          <span class="mono">${esc((n.timestamp || "").slice(0, 10))}</span>
+          <button class="note-del" type="button" data-del="${esc(n.id)}">Delete</button>
+        </div>
+        <div class="note-text">${esc(n.text)}</div>
+      </div>`;
+  }).join("");
+  $("#notesList").querySelectorAll("[data-del]").forEach(btn => {
+    btn.onclick = async () => {
+      await api(`/api/memories/${encodeURIComponent(btn.dataset.del)}`, { method: "DELETE" });
+      toast("Note deleted");
+      await refreshAll(acct.id);
+    };
+  });
+}
+
+async function loadTrace(){
+  const data = await api("/api/trace?limit=25");
+  const items = data.trace || [];
+  if(!items.length){
+    $("#traceList").innerHTML = '<div style="font-size:12px;color:var(--graphite-muted);padding:8px 0">No operations yet.</div>';
+    return;
+  }
+  $("#traceList").innerHTML = items.map(t => `
+    <div class="trace-item">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <span class="trace-op ${esc(t.op)}">${esc(t.op)}</span>
+        <span class="mono" style="color:var(--graphite-muted)">${esc(t.bank_id)} · ${t.latency_ms}ms</span>
+      </div>
+      <div style="margin-top:2px;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(t.summary)}</div>
+      ${t.scrubbed_count ? `<div class="trace-alert">Redacted ${t.scrubbed_count} sensitive item(s) before saving</div>` : ""}
+    </div>`).join("");
+}
+
+async function refreshAll(keepId){
+  const s = await api("/api/status");
+  STATE.accounts = s.accounts || [];
+  STATE.hindsight = s.hindsight || {};
+  STATE.llm = s.llm || {};
+  renderStatus();
+  const nextId = (keepId && STATE.accounts.some(a => a.id === keepId))
+    ? keepId
+    : (STATE.selectedId && STATE.accounts.some(a => a.id === STATE.selectedId))
+      ? STATE.selectedId
+      : (STATE.accounts[0]?.id || "");
+  if(nextId) await selectAccount(nextId);
+  else renderAccounts();
+  await loadTrace();
+}
+
+/* Composer & Failure Guard Triggers */
+$("#compareToggle").onchange = () => { if(STATE.lastBrief) renderBriefView(STATE.lastBrief); };
+$("#refreshBriefBtn").onclick = async () => {
+  const acct = currentAccount();
+  if(!acct) return;
+  $("#refreshBriefBtn").disabled = true;
+  try { await loadAccountWorkspace(acct); toast("Brief updated"); }
+  finally { $("#refreshBriefBtn").disabled = false; }
+};
+$("#regenEmailBtn").onclick = async () => {
+  const acct = currentAccount();
+  if(!acct) return;
+  const fu = await api("/api/followup/compare", { body: { account: acct.id, contact: acct.primary_contact, call_summary: acct.default_call_summary } });
+  renderFollowup(fu);
+  toast("Generated safe draft from memory");
+};
+$("#recheckGuardBtn").onclick = () => runGuardCheck();
+["#emailSubject", "#emailBody"].forEach(sel => {
+  $(sel).addEventListener("input", () => {
+    clearTimeout(guardTimer);
+    guardTimer = setTimeout(runGuardCheck, 350);
+  });
+});
+
+$("#testRiskyBtn").onclick = async () => {
+  const acct = currentAccount();
+  if(!acct) return;
+  const id = acct.id;
+  if(id === "kestrel-fintech"){
+    $("#emailSubject").value = "Our seamless AI-powered 2-year platform proposal";
+    $("#emailBody").value = "Hi Arjun,\n\nWe would love to unlock seamless AI-powered reliability with a standard 2-year lock-in agreement.\n\nBest,\nLaika";
+  } else if(id === "apex-diagnostics"){
+    $("#emailSubject").value = "Clinical workflow update — labs-billing@";
+    $("#emailBody").value = "Hi Kavita,\n\nWe sent an automated reminder to labs-billing@apex.example about the clinical intake rollout.\n\nBest,\nLaika";
+  } else {
+    $("#emailSubject").value = "Standard Annual Pricing Deck — Meridian Logistics";
+    $("#emailBody").value = "Hi Priya,\n\nGreat talking today about your 14 depots. I have attached our 6-page standard annual pricing PDF for Rajesh and the finance team to review before next week. Let me know when you want to chat.\n\nBest,\nLaika";
+  }
+  await runGuardCheck();
+  toast("Failure Guard flagged risks in the draft");
+};
+
+$("#copyEmailBtn").onclick = async () => {
+  const check = await runGuardCheck();
+  if(check && check.status === "blocked"){
+    toast("High risk flagged — click Auto-fix with AI or review warning");
+  }
+  const txt = `Subject: ${$("#emailSubject").value}\n\n${$("#emailBody").value}`;
+  try { await navigator.clipboard.writeText(txt); if(!check || check.status !== "blocked") toast("Email copied"); }
+  catch { toast("Select and copy manually"); }
+};
+$("#openMailBtn").onclick = async () => {
+  const check = await runGuardCheck();
+  if(check && check.status === "blocked" && !window.confirm("Laika Failure Guard flagged a high risk in this draft. Open Mail anyway?")){
+    return;
+  }
+  const sub = encodeURIComponent($("#emailSubject").value);
+  const body = encodeURIComponent($("#emailBody").value);
+  window.location.href = `mailto:?subject=${sub}&body=${body}`;
+};
+
+async function logOutcome(result){
+  const acct = currentAccount();
+  if(!acct) return;
+  const lesson = result === "worked"
+    ? "Follow-up tailored to buyer preferences earned a positive response."
+    : "Follow-up stalled; tighten to memory-backed bullets and address blockers first.";
+  await api("/api/outcome", { body: { account: acct.id, action_type: "email", result, lesson } });
+  toast(result === "worked" ? "Saved winning pattern" : "Saved failure lesson");
+  await refreshAll(acct.id);
+}
+$("#markWorkedBtn").onclick = () => logOutcome("worked");
+$("#markFailedBtn").onclick = () => logOutcome("failed");
+
+/* Transcript / Structured Mode Toggle */
+function setEntryMode(mode){
+  STATE.entryMode = mode;
+  $("#modeTranscriptBtn").classList.toggle("active", mode === "transcript");
+  $("#modeStructuredBtn").classList.toggle("active", mode === "structured");
+  const isTx = mode === "transcript";
+  $("#inlineOutcomeWrap").style.display = isTx ? "none" : "flex";
+  $("#inlineLessonWrap").style.display = isTx ? "none" : "flex";
+  $("#inlineNoteLabel").textContent = isTx ? "Paste messy call transcript or email thread" : "What happened";
+  $("#saveInlineNoteBtn").textContent = isTx ? "Extract and save with AI" : "Save note";
+}
+$("#modeTranscriptBtn").onclick = () => setEntryMode("transcript");
+$("#modeStructuredBtn").onclick = () => setEntryMode("structured");
+
+$("#saveInlineNoteBtn").onclick = async () => {
+  const acct = currentAccount();
+  const raw = $("#inlineNote").value.trim();
+  if(!acct || !raw){ toast("Enter a note or transcript first"); return; }
+
+  if(STATE.entryMode === "transcript"){
+    const res = await api("/api/transcript/extract", {
+      body: { account: acct.id, contact: acct.primary_contact, channel: $("#inlineChannel").value, transcript: raw }
+    });
+    const ex = res.extracted || {};
+    const red = res.client_memory?.scrubbed_count || 0;
+    $("#extractResult").innerHTML = `
+      <div class="extract-box">
+        <strong>Extracted and saved (${esc(res.llm_provider)})</strong>
+        ${red ? `<div style="color:var(--warn);margin-top:3px">Redacted ${red} sensitive item(s) locally.</div>` : ""}
+        <div style="margin-top:4px"><b>Summary:</b> ${esc(ex.summary)}</div>
+        ${ex.objections?.length ? `<div><b>Objections:</b> ${esc(ex.objections.join(" | "))}</div>` : ""}
+        ${ex.commitments?.length ? `<div><b>Commitments:</b> ${esc(ex.commitments.join(" | "))}</div>` : ""}
+        ${ex.lesson ? `<div><b>Playbook lesson (${esc(ex.outcome || "saved")}):</b> ${esc(ex.lesson)}</div>` : ""}
+      </div>`;
+    $("#inlineNote").value = "";
+    toast(red ? `Extracted and saved (${red} secret redacted)` : "Transcript extracted and saved");
+    await refreshAll(acct.id);
+    return;
+  }
+
+  const res = await api("/api/interact/ingest", {
+    body: {
+      account: acct.id,
+      contact: acct.primary_contact,
+      channel: $("#inlineChannel").value,
+      summary: raw,
+      outcome: $("#inlineOutcome").value,
+      lesson: $("#inlineLesson").value
+    }
+  });
+  const red = res.client_memory?.scrubbed_count || 0;
+  $("#inlineNote").value = ""; $("#inlineLesson").value = ""; $("#inlineOutcome").value = "";
+  toast(red ? `Note saved (${red} private item redacted)` : "Note saved to memory");
+  await refreshAll(acct.id);
+};
+
+$("#logMeetingBtn").onclick = () => openOverlay("logModal", "#mSummary");
+$("#saveLogModalBtn").onclick = async () => {
+  const acct = currentAccount();
+  const raw = $("#mSummary").value.trim();
+  if(!acct || !raw){ toast("Enter meeting notes first"); return; }
+  let res;
+  if(!$("#mOutcome").value && !$("#mLesson").value.trim()){
+    res = await api("/api/transcript/extract", {
+      body: { account: acct.id, contact: $("#mContact").value || acct.primary_contact, channel: $("#mChannel").value, transcript: raw }
+    });
+  } else {
+    res = await api("/api/interact/ingest", {
+      body: { account: acct.id, contact: $("#mContact").value || acct.primary_contact, channel: $("#mChannel").value, summary: raw, outcome: $("#mOutcome").value, lesson: $("#mLesson").value }
+    });
+  }
+  const red = res.client_memory?.scrubbed_count || 0;
+  $("#mSummary").value = ""; $("#mLesson").value = ""; $("#mOutcome").value = "";
+  closeOverlay("logModal");
+  toast(red ? `Saved (${red} private item redacted)` : "Saved to Laika memory");
+  await refreshAll(acct.id);
+};
+
+function startDictation(targetSel, btnEl){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast("Voice dictation is not supported in this browser"); return; }
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  btnEl.textContent = "Listening...";
+  rec.onresult = e => {
+    const t = e.results[0][0].transcript;
+    const el = $(targetSel);
+    el.value = (el.value ? el.value + " " : "") + t;
+  };
+  rec.onend = () => { btnEl.textContent = "Dictate"; };
+  rec.onerror = () => { btnEl.textContent = "Dictate"; toast("Could not hear audio"); };
+  rec.start();
+}
+$("#dictateBtn").onclick = () => startDictation("#inlineNote", $("#dictateBtn"));
+$("#logDictateBtn").onclick = () => startDictation("#mSummary", $("#logDictateBtn"));
+
+/* Real transcript file import (.txt/.md/.vtt/.srt/.json/.eml) */
+$("#importFileBtn").onclick = () => $("#transcriptFileInput").click();
+$("#transcriptFileInput").addEventListener("change", async e => {
+  const file = e.target.files?.[0];
+  const acct = currentAccount();
+  if(!file || !acct) return;
+  const content = await file.text();
+  if(!content.trim()){ toast("Selected file is empty"); return; }
+  const res = await api("/api/transcript/extract", {
+    body: {
+      account: acct.id,
+      contact: acct.primary_contact,
+      channel: $("#inlineChannel").value,
+      transcript: content.slice(0, 24000),
+      filename: file.name
+    }
+  });
+  const ex = res.extracted || {};
+  const red = res.client_memory?.scrubbed_count || 0;
+  $("#extractResult").innerHTML = `
+    <div class="extract-box">
+      <strong>Imported ${esc(file.name)} (${esc(res.llm_provider)})</strong>
+      ${red ? `<div style="color:var(--warn);margin-top:3px">Redacted ${red} sensitive item(s) locally.</div>` : ""}
+      <div style="margin-top:4px"><b>Summary:</b> ${esc(ex.summary)}</div>
+      ${ex.objections?.length ? `<div><b>Objections:</b> ${esc(ex.objections.join(" | "))}</div>` : ""}
+      ${ex.commitments?.length ? `<div><b>Commitments:</b> ${esc(ex.commitments.join(" | "))}</div>` : ""}
+      ${ex.lesson ? `<div><b>Playbook lesson:</b> ${esc(ex.lesson)}</div>` : ""}
+    </div>`;
+  $("#transcriptFileInput").value = "";
+  toast(`Imported ${file.name}`);
+  await refreshAll(acct.id);
+});
+
+/* Export Markdown dossier */
+$("#exportBriefBtn").onclick = async () => {
+  const acct = currentAccount();
+  if(!acct) return;
+  const res = await fetch(`/api/accounts/${encodeURIComponent(acct.id)}/export`);
+  if(!res.ok){ toast("Export failed"); return; }
+  const md = await res.text();
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${acct.id}-brief.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(`Exported ${acct.id}-brief.md`);
+};
+
+/* Workflow Failure Recovery Runner */
+document.querySelectorAll("[data-rec-task]").forEach(btn => {
+  btn.onclick = () => {
+    $("#recTaskInput").value = btn.dataset.recTask || "";
+    $("#recFailInput").value = btn.dataset.recFail || "";
+    $("#runRecoverBtn").click();
+  };
+});
+$("#runRecoverBtn").onclick = async () => {
+  const acct = currentAccount();
+  const task = $("#recTaskInput").value.trim() || "Prepare and send executive follow-up";
+  const fail = $("#recFailInput").value.trim();
+  if(!acct) return;
+  const btn = $("#runRecoverBtn");
+  btn.disabled = true; btn.textContent = "Analyzing...";
+  try {
+    const res = await api("/api/workflow/recover", {
+      body: { account: acct.id, workflow_task: task, failure_reason: fail }
+    });
+    $("#recoveryOutput").innerHTML = `
+      <div class="recovery-result">
+        ${res.retained_failure ? `<div class="signal warn"><strong>Saved new failure lesson to laika-playbooks</strong>${esc(res.retained_failure.text)}</div>` : ""}
+        <div class="signal danger">
+          <strong>Diagnosed root cause (${esc(res.llm_provider)})</strong>
+          ${esc(res.root_cause)}
+        </div>
+        <div class="signal warn">
+          <strong>Blocked unsafe steps (stopped by Laika)</strong>
+          <ul class="step-list">${(res.blocked_steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="signal ok">
+          <strong>AI-corrected execution plan</strong>
+          <ul class="step-list">${(res.corrected_steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div style="margin-top:8px;font-size:12px"><b>Gate rule:</b> ${esc(res.verification_rule)}</div>
+        </div>
+      </div>`;
+    toast(res.retained_failure ? "Failure learned and plan corrected" : "Generated failure-proof plan");
+    await refreshAll(acct.id);
+  } finally {
+    btn.disabled = false; btn.textContent = "Diagnose and generate safe plan";
+  }
+};
+$("#openAiSettingsBtn").onclick = () => $("#settingsBtn").click();
+
+$("#newAcctBtn").onclick = () => openOverlay("newAcctModal", "#naName");
+$("#createAcctBtn").onclick = async () => {
+  const name = $("#naName").value.trim();
+  const primary_contact = $("#naContact").value.trim();
+  if(!name || !primary_contact){ toast("Enter company name and contact"); return; }
+  const res = await api("/api/accounts", {
+    body: {
+      name,
+      primary_contact,
+      deal_value: $("#naValue").value.trim(),
+      industry: $("#naIndustry").value.trim(),
+      default_topic: $("#naTopic").value.trim(),
+    }
+  });
+  $("#naName").value = ""; $("#naContact").value = ""; $("#naValue").value = ""; $("#naIndustry").value = ""; $("#naTopic").value = "";
+  closeOverlay("newAcctModal");
+  toast(`Added ${name}`);
+  await refreshAll(res.account.id);
+};
+$("#deleteAcctBtn").onclick = async () => {
+  const acct = currentAccount();
+  if(!acct) return;
+  if(!window.confirm(`Remove ${acct.name} from your workspace?`)) return;
+  await api(`/api/accounts/${encodeURIComponent(acct.id)}`, { method: "DELETE" });
+  STATE.selectedId = "";
+  toast(`Removed ${acct.name}`);
+  await refreshAll();
+};
+
+async function runAsk(inputSel, outSel, accountId){
+  const q = $(inputSel).value.trim();
+  if(!q) return;
+  const res = await api("/api/ask", { body: { question: q, account: accountId || "" } });
+  const srcs = [
+    ...(res.memories_used?.["laika-clients"] || []),
+    ...(res.memories_used?.["laika-playbooks"] || []),
+  ];
+  $(outSel).innerHTML = `
+    <div class="answer-box">${esc(res.answer)}</div>
+    ${srcs.length ? `<div class="sources"><div style="font-weight:600">Based on ${srcs.length} note${srcs.length === 1 ? "" : "s"}</div>${srcs.map(s => `<div class="source-item">${esc(s.text)}</div>`).join("")}</div>` : ""}`;
+  await loadTrace();
+}
+$("#acctAskBtn").onclick = () => runAsk("#acctAskInput", "#acctAskOut", STATE.selectedId);
+$("#acctAskInput").addEventListener("keydown", e => { if(e.key === "Enter") $("#acctAskBtn").click(); });
+document.querySelectorAll("[data-q]").forEach(b => {
+  b.onclick = () => { $("#acctAskInput").value = b.dataset.q; $("#acctAskBtn").click(); };
+});
+$("#globalAskBtn").onclick = () => openOverlay("globalAskModal", "#globalAskInput");
+$("#globalAskRunBtn").onclick = () => runAsk("#globalAskInput", "#globalAskOut", "");
+$("#globalAskInput").addEventListener("keydown", e => { if(e.key === "Enter") $("#globalAskRunBtn").click(); });
+
+$("#settingsBtn").onclick = async () => { openOverlay("settingsDrawer", "#kHs"); await loadTrace(); };
+$("#refreshTraceBtn").onclick = loadTrace;
+$("#saveKeysBtn").onclick = async () => {
+  const body = {
+    hindsight_base_url: $("#kHsUrl").value,
+    ollama_model: $("#kOllama").value
+  };
+  if($("#kHs").value.trim()) body.hindsight_api_key = $("#kHs").value.trim();
+  if($("#kGemini").value.trim()) body.gemini_key = $("#kGemini").value.trim();
+  if($("#kGroq").value.trim()) body.groq_key = $("#kGroq").value.trim();
+  await api("/api/credentials", { body });
+  $("#kHs").value = ""; $("#kGemini").value = ""; $("#kGroq").value = "";
+  toast("Keys saved to DPAPI vault");
+  await refreshAll(STATE.selectedId);
+};
+$("#syncBtn").onclick = async () => {
+  const res = await api("/api/sync-cloud", { body: {} });
+  toast(res.ok ? `Synced ${res.synced} notes to Hindsight Cloud` : (res.error || "Connect a Hindsight API key first"));
+  await refreshAll(STATE.selectedId);
+};
+$("#resetDemoBtn").onclick = async () => {
+  await api("/api/seed", { body: { reset: true } });
+  toast("Sample accounts restored");
+  await refreshAll();
+};
+
+refreshAll();
+</script>
+</body>
+</html>

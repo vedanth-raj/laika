@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pluto in numbers</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+  <span class="orb" aria-hidden="true"><i></i><i></i></span>
+  <h1>Pluto in numbers</h1>
+  <span id="sample" class="chip" hidden>Sample numbers, not real</span>
+  <span id="when"></span>
+  <button id="again" type="button" hidden>Refresh</button>
+  <button id="out" type="button" hidden>Sign out</button>
+</header>
+
+<main id="gate" hidden>
+  <form id="signin" novalidate>
+    <h2>Only for Pluto's maker</h2>
+    <p>Sign in with the Pluto account that uses your feedback address. No account yet? Make one in Pluto: Settings, Account.</p>
+    <label for="mail">Mail address</label><input id="mail" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p id="err" role="alert"></p>
+    <button class="go" id="go" type="submit">Sign in</button>
+    <p class="small"><a href="?demo">See the page with sample numbers</a></p>
+  </form>
+</main>
+
+<main id="page" hidden>
+  <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+  <section class="card wide">
+    <div class="ch"><div><h2>Computers using Pluto, each day</h2><p>Last 30 days, of people who share usage numbers</p></div>
+      <div class="legend"><span><i class="s1"></i>Windows</span><span><i class="s2"></i>Mac</span></div></div>
+    <div class="plot" id="daily"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>New and returning</h2><p>Each day, last 30 days</p></div>
+      <div class="legend"><span><i class="s1"></i>Returning</span><span><i class="s2"></i>New</span></div></div>
+    <div class="plot" id="newback"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>Windows and Mac</h2><p>Computers active in the last 30 days, and downloads</p></div></div>
+    <div id="systems"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>What people use</h2><p>Times used in the last 30 days</p></div></div>
+    <div id="features" class="bars"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>Ratings and feedback</h2><p>Last 12 months. The words themselves come to your mail.</p></div></div>
+    <div id="stars"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>Versions in use</h2><p>Computers active in the last 30 days</p></div></div>
+    <div id="versions" class="bars"></div>
+  </section>
+
+  <section class="card">
+    <div class="ch"><div><h2>Errors and crashes</h2><p>Last 30 days: where in Pluto, and how many computers</p></div></div>
+    <div id="errors"></div>
+  </section>
+
+  <section class="card wide">
+    <details><summary>All daily numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+  </section>
+  <p class="small wide">Usage numbers come only from people who switched them on, so the real use is higher. Downloads are GitHub's own count and include updates.
+    No names, words, files or addresses are collected.</p>
+</main>
+<div id="tip" role="status"></div>
+<script src="admin.js" defer></script>
+</body>
+</html>
